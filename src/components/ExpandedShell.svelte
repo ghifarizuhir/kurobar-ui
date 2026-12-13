@@ -41,7 +41,7 @@
 </script>
 
 <div class="expanded-shell" class:collapsing>
-  <div class="shell-chrome">
+  <div class="shell-chrome header-chrome">
     <ExpandedHeader {clock} {dateLabel} {activeTool} {onSelectTool} {onOpenHub} />
   </div>
 
@@ -83,6 +83,11 @@
 
   .shell-chrome {
     animation: content-rise 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .header-chrome {
+    position: relative;
+    z-index: 30;
   }
 
   .main-stage {

@@ -172,7 +172,7 @@
   }
 
   .live-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--ring-ample);
     background: rgba(0, 255, 136, 0.15);

@@ -25,6 +25,9 @@
   import micSvg from "../assets/icons/mic.svg?raw";
   import plusSvg from "../assets/icons/plus.svg?raw";
   import copySvg from "../assets/icons/copy.svg?raw";
+  import botSvg from "../assets/icons/bot.svg?raw";
+  import moreSvg from "../assets/icons/more.svg?raw";
+  import hubSvg from "../assets/icons/hub.svg?raw";
 
   const ICONS = {
     play: playSvg,
@@ -53,6 +56,9 @@
     mic: micSvg,
     plus: plusSvg,
     copy: copySvg,
+    bot: botSvg,
+    more: moreSvg,
+    hub: hubSvg,
   } as const;
 
   export type IconName = keyof typeof ICONS;

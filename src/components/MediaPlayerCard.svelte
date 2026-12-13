@@ -73,6 +73,7 @@
       <MiniSlider
         value={media.position_secs}
         max={Math.max(1, media.duration_secs)}
+        label="Seek"
         onChange={(pos) => onAction("seek", pos)}
         {onDraggingChange}
       />

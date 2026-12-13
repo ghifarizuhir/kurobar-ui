@@ -74,6 +74,7 @@
         <MiniSlider
           value={volume.muted ? 0 : volume.percent}
           max={100}
+          label="Volume"
           onChange={onVolumeChange}
           {onDraggingChange}
         />

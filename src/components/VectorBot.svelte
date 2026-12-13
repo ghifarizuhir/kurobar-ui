@@ -158,8 +158,13 @@
     rafId = requestAnimationFrame(tick);
   }
 
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   $effect(() => {
-    if (active) {
+    if (active && !prefersReducedMotion) {
       reportPerf("vectorbot", `loop_start state=${botState}`);
       startLoop();
       if (!blinkTimer) scheduleBlink();

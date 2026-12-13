@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import Icon, { type IconName } from "./Icon.svelte";
 
   export type ActiveTool = "home" | "media" | "notes" | "reminders" | "ai" | "settings";
@@ -13,49 +14,108 @@
 
   let { clock, dateLabel, activeTool, onSelectTool, onOpenHub }: Props = $props();
 
-  const tools: { id: Exclude<ActiveTool, "home">; icon: IconName; label: string }[] = [
+  const primary: { id: "home" | "media" | "notes" | "reminders"; icon: IconName; label: string }[] = [
+    { id: "home", icon: "bot", label: "Agent" },
     { id: "media", icon: "music", label: "Media" },
     { id: "notes", icon: "notes", label: "Notes" },
-    { id: "reminders", icon: "bell-reminder", label: "Reminders" },
-    { id: "ai", icon: "sparkles-ai", label: "AI Usage" },
-    { id: "settings", icon: "settings", label: "Settings" },
+    { id: "reminders", icon: "bell-reminder", label: "Reminders" }
   ];
 
-  function toggle(id: Exclude<ActiveTool, "home">) {
-    onSelectTool(activeTool === id ? "home" : id);
+  const overflow: { id: "ai" | "settings"; icon: IconName; label: string }[] = [
+    { id: "ai", icon: "sparkles-ai", label: "AI Usage" },
+    { id: "settings", icon: "settings", label: "Settings" }
+  ];
+
+  let menuOpen = $state(false);
+  let overflowRoot = $state<HTMLElement | null>(null);
+
+  let overflowActive = $derived(activeTool === "ai" || activeTool === "settings");
+
+  function pick(tool: ActiveTool) {
+    menuOpen = false;
+    onSelectTool(tool);
   }
+
+  function openHub() {
+    menuOpen = false;
+    onOpenHub?.();
+  }
+
+  function handleDocClick(event: MouseEvent) {
+    if (!menuOpen) return;
+    const target = event.target;
+    if (target instanceof Node && overflowRoot?.contains(target)) return;
+    menuOpen = false;
+  }
+
+  onMount(() => {
+    document.addEventListener("click", handleDocClick);
+    return () => document.removeEventListener("click", handleDocClick);
+  });
 </script>
 
 <header class="expanded-header">
-  <button type="button" class="clock-btn tnum" onclick={() => onSelectTool("home")}>
-    {clock} · {dateLabel}
-  </button>
+  <span class="clock tnum" aria-label={`Time ${clock}, ${dateLabel}`}>{clock} · {dateLabel}</span>
 
   <nav class="tool-bar" aria-label="Notch Tools">
-    <button
-      type="button"
-      class="icon-btn hub-open"
-      aria-label="Open Hub"
-      title="Open Hub"
-      onclick={(event) => {
-        event.stopPropagation();
-        onOpenHub?.();
-      }}
-    >
-      Hub
-    </button>
-    {#each tools as tool (tool.id)}
+    {#each primary as tool (tool.id)}
       <button
         type="button"
         class="icon-btn"
         class:active={activeTool === tool.id}
         aria-label={tool.label}
-        title={tool.label}
-        onclick={() => toggle(tool.id)}
+        aria-pressed={activeTool === tool.id}
+        data-label={tool.label}
+        onclick={() => pick(tool.id)}
       >
         <Icon name={tool.icon} size={15} />
       </button>
     {/each}
+
+    <div class="overflow" bind:this={overflowRoot}>
+      <button
+        type="button"
+        class="icon-btn"
+        class:active={overflowActive}
+        class:menu-open={menuOpen}
+        aria-label="More tools"
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        data-label="More"
+        onclick={(event) => {
+          event.stopPropagation();
+          menuOpen = !menuOpen;
+        }}
+      >
+        <Icon name="more" size={15} />
+      </button>
+
+      {#if menuOpen}
+        <div class="menu" role="menu" aria-label="More tools">
+          {#each overflow as tool (tool.id)}
+            <button
+              type="button"
+              class="menu-item"
+              class:active={activeTool === tool.id}
+              role="menuitemradio"
+              aria-checked={activeTool === tool.id}
+              onclick={() => pick(tool.id)}
+            >
+              <Icon name={tool.icon} size={14} />
+              <span>{tool.label}</span>
+              {#if activeTool === tool.id}
+                <Icon name="check" size={12} />
+              {/if}
+            </button>
+          {/each}
+          <div class="menu-sep" role="separator"></div>
+          <button type="button" class="menu-item" role="menuitem" onclick={openHub}>
+            <Icon name="hub" size={14} />
+            <span>Open Hub</span>
+          </button>
+        </div>
+      {/if}
+    </div>
   </nav>
 </header>
 
@@ -69,25 +129,17 @@
     flex-shrink: 0;
   }
 
-  .clock-btn {
-    border: 0;
-    background: transparent;
-    padding: 0;
+  .clock {
     color: var(--ink-dim);
     font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 600;
-    cursor: pointer;
-  }
-
-  .clock-btn:hover {
-    color: var(--ink-primary);
   }
 
   .tool-bar {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
 
   .icon-btn {
@@ -101,6 +153,8 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
     transition: background-color 120ms ease, transform 120ms ease, color 120ms ease;
   }
 
@@ -114,15 +168,110 @@
     color: var(--ink-primary);
   }
 
+  .icon-btn.active::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
   .icon-btn:active {
     transform: scale(0.86);
   }
 
-  .hub-open {
-    width: auto;
-    padding: 0 8px;
-    font-size: 10px;
+  .icon-btn::after {
+    content: attr(data-label);
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-2px);
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-card-strong);
+    border: 1px solid var(--hairline);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease, transform 120ms ease;
+    z-index: 10;
+  }
+
+  .icon-btn:hover::after,
+  .icon-btn:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .icon-btn.menu-open::after {
+    content: none;
+  }
+
+  .icon-btn:focus-visible,
+  .menu-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .overflow {
+    position: relative;
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 172px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 20;
+  }
+
+  .menu-item {
+    width: 100%;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .menu-item:hover {
+    background: var(--surface-hover);
+    color: var(--ink-primary);
+  }
+
+  .menu-item.active {
+    background: var(--surface-selected);
+    color: var(--ink-primary);
+  }
+
+  .menu-item span {
+    flex: 1;
+  }
+
+  .menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--hairline);
   }
 </style>

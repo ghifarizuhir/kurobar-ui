@@ -3,6 +3,7 @@
     value: number;
     max?: number;
     readonly?: boolean;
+    label?: string;
     onChange?: (val: number) => void;
     onDraggingChange?: (dragging: boolean) => void;
   }
@@ -11,6 +12,7 @@
     value,
     max = 100,
     readonly = false,
+    label = "Slider",
     onChange,
     onDraggingChange,
   }: Props = $props();
@@ -52,23 +54,49 @@
       trackEl.releasePointerCapture(e.pointerId);
     }
   }
+
+  function handleKeyDown(e: KeyboardEvent) {
+    if (readonly || !onChange) return;
+    const step = Math.max(1, Math.round(max / 100));
+    const jump = Math.max(step, Math.round(max / 10));
+    let next: number;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+      next = Math.min(max, value + (e.shiftKey ? jump : step));
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+      next = Math.max(0, value - (e.shiftKey ? jump : step));
+    } else if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = max;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    onChange(next);
+  }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
   bind:this={trackEl}
   class="mini-slider"
   class:readonly
   class:active={!readonly && (hovered || dragging)}
   role={readonly ? undefined : "slider"}
+  aria-label={readonly ? undefined : label}
   aria-valuenow={readonly ? undefined : value}
   aria-valuemin={readonly ? undefined : 0}
   aria-valuemax={readonly ? undefined : max}
+  aria-orientation={readonly ? undefined : "horizontal"}
+  aria-disabled={readonly ? "true" : undefined}
+  tabindex={readonly ? undefined : 0}
   onmouseenter={() => (hovered = true)}
   onmouseleave={() => (hovered = false)}
   onpointerdown={handlePointerDown}
   onpointermove={handlePointerMove}
   onpointerup={handlePointerUp}
   onpointercancel={handlePointerUp}
+  onkeydown={handleKeyDown}
 >
   <div class="track">
     <div class="fill" style:width={`${pct}%`}></div>

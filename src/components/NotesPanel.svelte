@@ -332,7 +332,7 @@
     background: var(--status-red);
     color: #000000;
     font-family: var(--font-sans);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
   }
