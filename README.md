@@ -19,6 +19,8 @@ Install the tag archive rather than a `git+https` spec: npm normalizes git depen
 
   let notchState = $state<NotchState>("idle");
 </script>
+
+<NotchShell {notchState} onStateChange={(next) => (notchState = next)} />
 ```
 
 The package ships source (`.svelte`, `.ts`, `.svg`, `.css`) and needs a Vite + Svelte 5 consumer. `@tauri-apps/api` is an optional peer; browser consumers may alias it to a stub.
