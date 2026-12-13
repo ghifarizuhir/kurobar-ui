@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import NotchShell from "./NotchShell.svelte";
+import NotchShellHarness from "../../test/NotchShellHarness.svelte";
 
 afterEach(cleanup);
 
@@ -49,6 +50,33 @@ describe("NotchShell state changes", () => {
     const { container } = render(NotchShell, {
       notchState: "task",
       onStateChange
+    });
+
+    await fireEvent.click(anchor(container));
+
+    expect(onStateChange).toHaveBeenCalledWith("expanded");
+  });
+
+  it("does not re-open when an inner action is clicked", async () => {
+    const onStateChange = vi.fn();
+    const onAction = vi.fn();
+    const { container, getByRole } = render(NotchShellHarness, {
+      onStateChange,
+      onAction
+    });
+
+    await fireEvent.click(getByRole("button", { name: "Inside action" }));
+
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onStateChange).not.toHaveBeenCalled();
+  });
+
+  it("still expands when the shell background is clicked", async () => {
+    const onStateChange = vi.fn();
+    const { container } = render(NotchShellHarness, {
+      notchState: "idle",
+      onStateChange,
+      onAction: vi.fn()
     });
 
     await fireEvent.click(anchor(container));

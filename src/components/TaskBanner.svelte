@@ -5,6 +5,7 @@
     title: string;
     subtitle: string;
     tone?: "amber" | "blue";
+    error?: string;
     primaryLabel?: string;
     secondaryLabel?: string;
     onPrimary: () => void;
@@ -15,6 +16,7 @@
     title,
     subtitle,
     tone = "amber",
+    error = "",
     primaryLabel = "Done",
     secondaryLabel = "Snooze 10m",
     onPrimary,
@@ -29,7 +31,7 @@
     </div>
     <div class="texts">
       <div class="title">{title}</div>
-      <div class="subtitle tnum">{subtitle}</div>
+      <div class="subtitle tnum" class:error aria-live="polite">{error || subtitle}</div>
     </div>
   </div>
 
@@ -123,6 +125,10 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--ink-dim);
+  }
+
+  .subtitle.error {
+    color: var(--status-red);
   }
 
   .actions {

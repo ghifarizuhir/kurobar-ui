@@ -18,6 +18,7 @@
     onAlertsChange: (enabled: boolean) => void;
     onToggleMini: () => void;
     onFocusChange: (focused: boolean) => void;
+    onKeyChange?: (hasKey: boolean) => void;
   }
 
   let {
@@ -28,12 +29,14 @@
     onAlertsChange,
     onToggleMini,
     onFocusChange,
+    onKeyChange = () => {},
   }: Props = $props();
 
   let apiKeyInput = $state("");
   let autostart = $state(false);
   let maskedKey = $state<string | null>(null);
   let savedBanner = $state(false);
+  let saveError = $state(false);
 
   onMount(async () => {
     try {
@@ -43,6 +46,7 @@
         maskedKey = cfg.openrouter_key_masked;
         onThemeChange(cfg.theme);
         onAlertsChange(cfg.ai_quota_alerts);
+        onKeyChange(cfg.has_openrouter_key);
       }
     } catch {
       // Ignore outside Tauri
@@ -53,6 +57,9 @@
     nextTheme: "classic" | "instrument" = theme,
     nextAlerts: boolean = aiQuotaAlerts
   ) {
+    const previousTheme = theme;
+    const previousAlerts = aiQuotaAlerts;
+    saveError = false;
     onThemeChange(nextTheme);
     onAlertsChange(nextAlerts);
     try {
@@ -62,14 +69,16 @@
         aiQuotaAlerts: nextAlerts,
         openrouterApiKey: apiKeyInput.trim() ? apiKeyInput.trim() : null,
       });
-      if (updated) {
-        maskedKey = updated.openrouter_key_masked;
-      }
+      if (!updated) throw new Error("save failed");
+      maskedKey = updated.openrouter_key_masked;
+      onKeyChange(updated.has_openrouter_key);
       apiKeyInput = "";
       savedBanner = true;
       setTimeout(() => (savedBanner = false), 1500);
     } catch {
-      // Ignore
+      onThemeChange(previousTheme);
+      onAlertsChange(previousAlerts);
+      saveError = true;
     }
   }
 
@@ -83,7 +92,9 @@
   <div class="head-row">
     <span class="caption">SETTINGS</span>
     <div class="head-actions">
-      {#if savedBanner}
+      {#if saveError}
+        <span class="saved-tag error" role="status" aria-live="polite">Save failed</span>
+      {:else if savedBanner}
         <span class="saved-tag">Saved</span>
       {/if}
       <button
@@ -192,6 +203,10 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--status-green);
+  }
+
+  .saved-tag.error {
+    color: var(--status-red);
   }
 
   .mini-btn {

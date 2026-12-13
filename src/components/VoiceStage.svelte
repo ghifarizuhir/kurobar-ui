@@ -15,6 +15,9 @@
     autoListenNonce?: number;
     onAutoListenConsumed?: () => void;
     onDataMutated?: () => void;
+    hasOpenrouterKey?: boolean;
+    onAddKey?: () => void;
+    onTypeInstead?: () => void;
     /** Landing demos drive the bot directly; the app leaves these unset. */
     demoState?: BotState;
     demoCopy?: string;
@@ -25,6 +28,9 @@
     autoListenNonce = 0,
     onAutoListenConsumed,
     onDataMutated,
+    hasOpenrouterKey = true,
+    onAddKey = () => {},
+    onTypeInstead = () => {},
     demoState,
     demoCopy
   }: Props = $props();
@@ -32,10 +38,17 @@
   // Demo mode seeds the bot once; the app leaves it unset and Tauri drives it.
   // svelte-ignore state_referenced_locally
   let botState = $state<BotState>(demoState ?? "idle");
-  let transcript = $state("“Hey, what’s on my schedule today?”");
+  let transcript = $state("");
+  let voiceError = $state("");
   let replyText = $state("");
   let lookX = $state(0);
   let lookY = $state(0);
+
+  let idlePrompt = $derived(
+    hasOpenrouterKey
+      ? "Ask me to save a note or set a reminder."
+      : "Voice needs an OpenRouter key. Add one, or type in the Hub."
+  );
 
   let unlistenVoice: (() => void) | null = null;
   let speakTimer: ReturnType<typeof setTimeout> | null = null;
@@ -59,13 +72,21 @@
   }
 
   async function startListening() {
+    if (!hasOpenrouterKey) {
+      transcript = "";
+      voiceError = "";
+      return;
+    }
     listenStartedAt = performance.now();
     botState = "listening";
+    voiceError = "";
     transcript = "Listening… release or click to send";
     try {
       await safeInvoke("voice_start_listening");
     } catch {
-      // Ignore outside Tauri
+      botState = "idle";
+      transcript = "";
+      voiceError = "Microphone unavailable — check your input device.";
     }
   }
 
@@ -76,16 +97,26 @@
     try {
       const res = await safeInvoke<VoiceReply>("voice_stop_and_send");
       if (res) {
-        if (
-          res.action_taken === "cancelled" ||
-          res.action_taken === "empty_audio" ||
-          res.action_taken === "openrouter_error"
-        ) {
+        if (res.action_taken === "cancelled") {
           replyText = "";
-          transcript = res.reply || "“Hey, what’s on my schedule today?”";
+          transcript = "Cancelled.";
           botState = "idle";
           return;
         }
+        if (res.action_taken === "empty_audio") {
+          replyText = "";
+          transcript = "I couldn't hear that. Try again.";
+          botState = "idle";
+          return;
+        }
+        if (res.action_taken === "openrouter_error") {
+          replyText = "";
+          transcript = "";
+          voiceError = res.reply || "Voice failed. Check your OpenRouter key in Settings.";
+          botState = "idle";
+          return;
+        }
+        voiceError = "";
         transcript = res.transcript ? `“${res.transcript}”` : transcript;
         replyText = res.reply;
         botState = res.state;
@@ -97,6 +128,8 @@
       }
     } catch {
       botState = "idle";
+      transcript = "";
+      voiceError = "Voice failed. Try again.";
     }
   }
 
@@ -126,6 +159,10 @@
   $effect(() => {
     if (autoListenNonce > 0 && active && botState === "idle") {
       onAutoListenConsumed?.();
+      if (!hasOpenrouterKey) {
+        transcript = "";
+        return;
+      }
       void startListening();
     }
   });
@@ -140,10 +177,17 @@
   <VectorBot {botState} {active} {lookX} {lookY} />
 
   <div class="controls">
-    <div class="copy">{demoCopy ?? (botState === "speaking" && replyText ? replyText : transcript)}</div>
+    <div class="copy" aria-live="polite">{demoCopy ?? (voiceError || (botState === "speaking" && replyText ? replyText : transcript || idlePrompt))}</div>
 
     <div class="action-row">
-      {#if botState === "idle"}
+      {#if !hasOpenrouterKey}
+        <button type="button" class="voice-pill primary" onclick={onAddKey}>
+          <span>Add key</span>
+        </button>
+        <button type="button" class="voice-pill" onclick={onTypeInstead}>
+          <span>Type instead</span>
+        </button>
+      {:else if botState === "idle"}
         <button
           type="button"
           class="voice-pill"
@@ -156,6 +200,9 @@
         >
           <span class="dot blue"></span>
           <span>Hold or Click to Talk</span>
+        </button>
+        <button type="button" class="type-link" onclick={onTypeInstead}>
+          Type instead
         </button>
       {:else if botState === "listening"}
         <button
@@ -241,6 +288,21 @@
   .voice-pill.primary {
     background: var(--accent);
     border-color: var(--accent);
+  }
+
+  .type-link {
+    border: 0;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+
+  .type-link:hover {
+    color: var(--ink-primary);
   }
 
   .dot {

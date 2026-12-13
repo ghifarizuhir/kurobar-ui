@@ -38,4 +38,16 @@ describe("TaskBanner", () => {
 
     expect(onShellClick).toHaveBeenCalledOnce();
   });
+
+  it("shows a save failure in the subtitle", () => {
+    const { getByText } = render(TaskBanner, {
+      title: "Standup",
+      subtitle: "Reminder · 09:00",
+      error: "Couldn't save — try again.",
+      onPrimary: vi.fn(),
+      onSecondary: vi.fn()
+    });
+
+    expect(getByText("Couldn't save — try again.")).toBeTruthy();
+  });
 });

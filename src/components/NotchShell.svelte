@@ -129,7 +129,14 @@
     }
   }
 
-  function handleClick() {
+  function handleClick(event: MouseEvent) {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest("button, input, textarea, select, a, [contenteditable='true']")
+    ) {
+      return;
+    }
     if (notchState !== "expanded") {
       clearTimers();
       onStateChange("expanded");

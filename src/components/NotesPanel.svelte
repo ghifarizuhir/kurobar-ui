@@ -13,10 +13,11 @@
   interface Props {
     onFocusChange: (focused: boolean) => void;
     onAskAgent: () => void;
+    voiceAvailable?: boolean;
     demoNotes?: NoteItem[] | null;
   }
 
-  let { onFocusChange, onAskAgent, demoNotes = null }: Props = $props();
+  let { onFocusChange, onAskAgent, voiceAvailable = true, demoNotes = null }: Props = $props();
 
   // Demo data seeds the panel once; the app leaves it null and loads from SQLite.
   // svelte-ignore state_referenced_locally
@@ -24,19 +25,29 @@
   let editingId = $state<number | null>(null);
   let editDraft = $state("");
   let copiedId = $state<number | "all" | null>(null);
+  let confirmingId = $state<number | null>(null);
+  let error = $state("");
+  let retryKind = $state<"load" | "delete" | null>(null);
+  let failedDeleteId = $state<number | null>(null);
 
   let editInputEl = $state<HTMLInputElement | null>(null);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
+  let confirmTimer: ReturnType<typeof setTimeout> | null = null;
 
-  onMount(async () => {
-    if (demoNotes !== null) return;
-
+  async function loadNotes() {
+    error = "";
+    retryKind = null;
     try {
       const list = await safeInvoke<NoteItem[]>("list_notes");
       if (list) notes = list;
     } catch {
-      // Fallback outside Tauri
+      error = "Couldn't load notes.";
+      retryKind = "load";
     }
+  }
+
+  onMount(() => {
+    if (demoNotes === null) void loadNotes();
   });
 
   function formatRelTime(ts: number): string {
@@ -72,16 +83,60 @@
       handleBlur();
       return;
     }
+    error = "";
+    retryKind = null;
     try {
       const updated = await safeInvoke<NoteItem>("update_note_item", { id, content: val });
       if (updated) {
         notes = [updated, ...notes.filter((n) => n.id !== id)];
       }
     } catch {
-      notes = notes.map((n) => (n.id === id ? { ...n, content: val } : n));
+      error = "Couldn't save note.";
+      retryKind = null;
+      return;
     }
     editingId = null;
     handleBlur();
+  }
+
+  function requestDelete(id: number) {
+    error = "";
+    retryKind = null;
+    confirmingId = id;
+    if (confirmTimer) clearTimeout(confirmTimer);
+    confirmTimer = setTimeout(() => {
+      confirmingId = null;
+      confirmTimer = null;
+    }, 6000);
+  }
+
+  async function removeNote(id: number) {
+    error = "";
+    retryKind = null;
+    try {
+      await safeInvoke("delete_note_item", { id });
+    } catch {
+      error = "Couldn't delete note.";
+      retryKind = "delete";
+      failedDeleteId = id;
+      confirmingId = null;
+      return;
+    }
+    notes = notes.filter((n) => n.id !== id);
+    confirmingId = null;
+    failedDeleteId = null;
+    if (confirmTimer) {
+      clearTimeout(confirmTimer);
+      confirmTimer = null;
+    }
+  }
+
+  function retry() {
+    if (retryKind === "load") {
+      void loadNotes();
+    } else if (retryKind === "delete" && failedDeleteId !== null) {
+      void removeNote(failedDeleteId);
+    }
   }
 
   function handleEditKey(e: KeyboardEvent, id: number) {
@@ -92,15 +147,6 @@
       editingId = null;
       handleBlur();
     }
-  }
-
-  async function removeNote(id: number) {
-    try {
-      await safeInvoke("delete_note_item", { id });
-    } catch {
-      // Ignore
-    }
-    notes = notes.filter((n) => n.id !== id);
   }
 
   async function copyText(text: string, target: number | "all") {
@@ -118,6 +164,7 @@
 
   onDestroy(() => {
     if (copyTimer) clearTimeout(copyTimer);
+    if (confirmTimer) clearTimeout(confirmTimer);
     onFocusChange(false);
     void setFocusGuard(false);
   });
@@ -126,7 +173,7 @@
 <section class="notes-panel">
   <div class="panel-header">
     <span class="caption">NOTES · {notes.length}</span>
-    {#if notes.length > 0}
+    {#if notes.length > 0 && voiceAvailable}
       <div class="header-actions">
         <button type="button" class="agent-pill" onclick={onAskAgent} title="Dictate note via Voice Agent">
           <Icon name="mic" size={12} />
@@ -145,13 +192,30 @@
     {/if}
   </div>
 
+  {#if error}
+    <div class="error-row" role="status" aria-live="polite">
+      <span>{error}</span>
+      {#if retryKind}
+        <button type="button" class="error-retry" onclick={retry}>Retry</button>
+      {/if}
+    </div>
+  {/if}
+
   {#if notes.length === 0}
     <div class="empty-card">
-      <span class="empty-hint">No notes yet — ask Agent to jot something down</span>
-      <button type="button" class="primary-cta" onclick={onAskAgent}>
-        <Icon name="mic" size={12} />
-        <span>Dictate Note</span>
-      </button>
+      {#if voiceAvailable}
+        <span class="empty-hint">No notes yet — ask Agent to jot something down</span>
+        <button type="button" class="primary-cta" onclick={onAskAgent}>
+          <Icon name="mic" size={12} />
+          <span>Dictate Note</span>
+        </button>
+      {:else}
+        <span class="empty-hint">No notes yet — add an OpenRouter key to dictate, or type in the Hub</span>
+        <button type="button" class="primary-cta" onclick={onAskAgent}>
+          <Icon name="settings" size={12} />
+          <span>Add key</span>
+        </button>
+      {/if}
     </div>
   {:else}
     <div class="notes-list">
@@ -188,14 +252,25 @@
             >
               <Icon name={copiedId === item.id ? "check" : "copy"} size={12} />
             </button>
-            <button
-              type="button"
-              class="row-action danger"
-              aria-label="Delete note"
-              onclick={() => void removeNote(item.id)}
-            >
-              <Icon name="close" size={12} />
-            </button>
+            {#if confirmingId === item.id}
+              <button
+                type="button"
+                class="confirm-delete"
+                aria-label="Confirm delete note"
+                onclick={() => void removeNote(item.id)}
+              >
+                Delete?
+              </button>
+            {:else}
+              <button
+                type="button"
+                class="row-action danger"
+                aria-label="Delete note"
+                onclick={() => requestDelete(item.id)}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            {/if}
           </div>
         </div>
       {/each}
@@ -224,6 +299,46 @@
     font-weight: 600;
     color: var(--ink-dim);
     letter-spacing: 0.03em;
+  }
+
+  .error-row {
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--status-red);
+  }
+
+  .error-retry {
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .confirm-delete {
+    height: 20px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--status-red);
+    color: #000000;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .confirm-delete:hover {
+    opacity: 0.85;
   }
 
   .header-actions {

@@ -15,9 +15,10 @@
     reminders: ReminderItem[];
     onRemindersChange: (items: ReminderItem[]) => void;
     onAskAgent: () => void;
+    voiceAvailable?: boolean;
   }
 
-  let { reminders, onRemindersChange, onAskAgent }: Props = $props();
+  let { reminders, onRemindersChange, onAskAgent, voiceAvailable = true }: Props = $props();
 
   onMount(async () => {
     try {
@@ -48,7 +49,7 @@
     <span class="caption">
       {reminders.length > 0 ? `REMINDERS · ${reminders.length} ACTIVE` : "REMINDERS · 0"}
     </span>
-    {#if reminders.length > 0}
+    {#if reminders.length > 0 && voiceAvailable}
       <button type="button" class="agent-pill" onclick={onAskAgent} title="Ask Voice Agent to set a reminder">
         <Icon name="mic" size={12} />
         <span>Ask Agent</span>
@@ -58,11 +59,19 @@
 
   {#if reminders.length === 0}
     <div class="empty-card">
-      <span class="empty-hint">No active reminders — tell Agent when to remind you</span>
-      <button type="button" class="primary-cta" onclick={onAskAgent}>
-        <Icon name="mic" size={12} />
-        <span>Say a Reminder</span>
-      </button>
+      {#if voiceAvailable}
+        <span class="empty-hint">No active reminders — tell Agent when to remind you</span>
+        <button type="button" class="primary-cta" onclick={onAskAgent}>
+          <Icon name="mic" size={12} />
+          <span>Say a Reminder</span>
+        </button>
+      {:else}
+        <span class="empty-hint">No active reminders — add an OpenRouter key to dictate, or type in the Hub</span>
+        <button type="button" class="primary-cta" onclick={onAskAgent}>
+          <Icon name="settings" size={12} />
+          <span>Add key</span>
+        </button>
+      {/if}
     </div>
   {:else}
     <div class="reminder-list">
