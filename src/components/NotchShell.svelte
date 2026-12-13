@@ -92,6 +92,10 @@
     void handleStateTransition(notchState);
   });
 
+  $effect(() => {
+    if (notchState === "task") clearTimers();
+  });
+
   function clearTimers() {
     if (hoverTimer) {
       clearTimeout(hoverTimer);
@@ -105,6 +109,7 @@
 
   function handleMouseEnter() {
     clearTimers();
+    if (notchState === "task") return;
     if (notchState !== "expanded") {
       const delay = notchState === "mini" ? MINI_HOVER_OPEN_MS : HOVER_OPEN_MS;
       hoverTimer = setTimeout(() => {

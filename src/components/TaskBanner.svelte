@@ -15,14 +15,14 @@
     title,
     subtitle,
     tone = "amber",
-    primaryLabel = "OK",
-    secondaryLabel = "+10 min",
+    primaryLabel = "Done",
+    secondaryLabel = "Snooze 10m",
     onPrimary,
     onSecondary,
   }: Props = $props();
 </script>
 
-<div class="task-banner">
+<div class="task-banner" role="alert">
   <div class="left">
     <div class="badge" class:blue={tone === "blue"}>
       <Icon name="bell-reminder" size={16} />
@@ -34,10 +34,24 @@
   </div>
 
   <div class="actions">
-    <button type="button" class="pill secondary" onclick={onSecondary}>
+    <button
+      type="button"
+      class="pill secondary"
+      onclick={(event) => {
+        event.stopPropagation();
+        onSecondary();
+      }}
+    >
       {secondaryLabel}
     </button>
-    <button type="button" class="pill primary" onclick={onPrimary}>
+    <button
+      type="button"
+      class="pill primary"
+      onclick={(event) => {
+        event.stopPropagation();
+        onPrimary();
+      }}
+    >
       {primaryLabel}
     </button>
   </div>

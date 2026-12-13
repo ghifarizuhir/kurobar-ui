@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from "@testing-library/svelte";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import TaskBanner from "./TaskBanner.svelte";
+import TaskBannerHarness from "../../test/TaskBannerHarness.svelte";
+
+afterEach(cleanup);
+
+describe("TaskBanner", () => {
+  it("defaults to done and snooze actions", () => {
+    const { getByRole } = render(TaskBanner, {
+      title: "Standup",
+      subtitle: "Reminder · 09:00",
+      onPrimary: vi.fn(),
+      onSecondary: vi.fn()
+    });
+
+    expect(getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(getByRole("button", { name: "Snooze 10m" })).toBeTruthy();
+  });
+
+  it("keeps action clicks inside the banner", async () => {
+    const onPrimary = vi.fn();
+    const onShellClick = vi.fn();
+    const { getByRole } = render(TaskBannerHarness, { onPrimary, onShellClick });
+
+    await fireEvent.click(getByRole("button", { name: "Done" }));
+
+    expect(onPrimary).toHaveBeenCalledOnce();
+    expect(onShellClick).not.toHaveBeenCalled();
+  });
+
+  it("lets clicks on the banner body reach the shell", async () => {
+    const onShellClick = vi.fn();
+    const { getByText } = render(TaskBannerHarness, { onShellClick });
+
+    await fireEvent.click(getByText("Standup"));
+
+    expect(onShellClick).toHaveBeenCalledOnce();
+  });
+});
