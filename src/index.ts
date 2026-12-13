@@ -1,0 +1,56 @@
+export { default as AiUsagePanel } from "./components/AiUsagePanel.svelte";
+export type { AiToolQuota } from "./components/AiUsagePanel.svelte";
+export { default as BatteryGlyph } from "./components/BatteryGlyph.svelte";
+export { default as EqualizerBars } from "./components/EqualizerBars.svelte";
+export { default as ExpandedHeader } from "./components/ExpandedHeader.svelte";
+export type { ActiveTool } from "./components/ExpandedHeader.svelte";
+export { default as ExpandedShell } from "./components/ExpandedShell.svelte";
+export { default as Icon } from "./components/Icon.svelte";
+export type { IconName } from "./components/Icon.svelte";
+export { default as IdlePill } from "./components/IdlePill.svelte";
+export { default as MediaCompact } from "./components/MediaCompact.svelte";
+export { default as MediaPlayerCard } from "./components/MediaPlayerCard.svelte";
+export type { MediaSnapshot } from "./components/MediaPlayerCard.svelte";
+export { default as MiniSlider } from "./components/MiniSlider.svelte";
+export { default as NotchShell } from "./components/NotchShell.svelte";
+export { default as NotesPanel } from "./components/NotesPanel.svelte";
+export type { NoteItem } from "./components/NotesPanel.svelte";
+export { default as QuickPeek } from "./components/QuickPeek.svelte";
+export { default as RemindersPanel } from "./components/RemindersPanel.svelte";
+export type { ReminderItem } from "./components/RemindersPanel.svelte";
+export { default as SettingsPanel } from "./components/SettingsPanel.svelte";
+export type { AppSettingsView } from "./components/SettingsPanel.svelte";
+export { default as StatusFooter } from "./components/StatusFooter.svelte";
+export type {
+  BatterySnapshot,
+  BluetoothDevice,
+  VolumeSnapshot
+} from "./components/StatusFooter.svelte";
+export { default as TaskBanner } from "./components/TaskBanner.svelte";
+export { default as UsageRing } from "./components/UsageRing.svelte";
+export { default as VectorBot } from "./components/VectorBot.svelte";
+export type { BotState } from "./components/VectorBot.svelte";
+export { default as VoiceStage } from "./components/VoiceStage.svelte";
+export { default as VolumePeek } from "./components/VolumePeek.svelte";
+
+export {
+  EXIT_GRACE_MS,
+  HOVER_OPEN_MS,
+  MINI_HOVER_OPEN_MS,
+  NOTCH_GEOMETRY,
+  OVERLAY_WIDTH,
+  type NotchGeometry,
+  type NotchState
+} from "./core/types";
+export {
+  reportPerf,
+  reportTransition,
+  type TransitionMetrics
+} from "./core/perf";
+export {
+  SpringPresets,
+  stepSpring,
+  type SpringConfig,
+  type SpringState
+} from "./core/spring";
+export { hasTauri, safeInvoke, safeListen, setFocusGuard } from "./core/tauri";
