@@ -5,8 +5,10 @@ Shared Svelte 5 overlay UI for [KuroBar](https://github.com/ghifarizuhir/kurobar
 ## Install
 
 ```bash
-npm install git+https://github.com/ghifarizuhir/kurobar-ui.git#v0.1.0
+npm install https://github.com/ghifarizuhir/kurobar-ui/archive/refs/tags/v0.1.0.tar.gz
 ```
+
+Install the tag archive rather than a `git+https` spec: npm normalizes git dependencies to `git+ssh`, which fails on clean CI runners without SSH keys.
 
 ## Use
 
