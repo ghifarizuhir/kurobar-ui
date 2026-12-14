@@ -22,6 +22,7 @@ export type { ReminderItem } from "./components/RemindersPanel.svelte";
 export { default as SettingsPanel } from "./components/SettingsPanel.svelte";
 export type { AppSettingsView } from "./components/SettingsPanel.svelte";
 export { default as ShelfBadge } from "./components/ShelfBadge.svelte";
+export { default as ShelfPanel } from "./components/ShelfPanel.svelte";
 export { default as StatusFooter } from "./components/StatusFooter.svelte";
 export type {
   BatterySnapshot,
@@ -42,8 +43,13 @@ export {
   MINI_HOVER_OPEN_MS,
   NOTCH_GEOMETRY,
   OVERLAY_WIDTH,
+  type CaptureReadyPayload,
   type NotchGeometry,
-  type NotchState
+  type NotchState,
+  type ShelfItemKind,
+  type ShelfItemView,
+  type ShelfRow,
+  type ShelfStatsView
 } from "./core/types";
 export {
   reportPerf,

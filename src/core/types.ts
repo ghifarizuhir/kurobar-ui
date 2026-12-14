@@ -32,3 +32,37 @@ export const NOTCH_GEOMETRY: Record<NotchState, NotchGeometry> = {
   capture: { width: 420, height: 240, radius: 28, earSize: 10 },
   shelf: { width: 420, height: 240, radius: 28, earSize: 10 },
 };
+
+export interface CaptureReadyPayload {
+  path: string;
+  width: number;
+  height: number;
+  size_bytes: number;
+}
+
+export type ShelfItemKind = "screenshot" | "file";
+
+export interface ShelfItemView {
+  uuid: string;
+  kind: ShelfItemKind;
+  display_name: string;
+  mime: string | null;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  created_at: number;
+  file_path: string;
+  thumb_path: string | null;
+}
+
+export interface ShelfRow extends ShelfItemView {
+  file_url: string;
+  thumb_url: string | null;
+}
+
+export interface ShelfStatsView {
+  count: number;
+  total_bytes: number;
+  max_items: number;
+  max_total_bytes: number;
+}
