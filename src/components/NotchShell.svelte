@@ -9,6 +9,7 @@
     type NotchState,
   } from "../core/types";
   import { reportPerf } from "../core/perf";
+  import { isUtilityState } from "../core/utility";
 
   interface Props {
     notchState: NotchState;
@@ -93,7 +94,7 @@
   });
 
   $effect(() => {
-    if (notchState === "task") clearTimers();
+    if (notchState === "task" || isUtilityState(notchState)) clearTimers();
   });
 
   function clearTimers() {
@@ -109,7 +110,7 @@
 
   function handleMouseEnter() {
     clearTimers();
-    if (notchState === "task") return;
+    if (notchState === "task" || isUtilityState(notchState)) return;
     if (notchState !== "expanded") {
       const delay = notchState === "mini" ? MINI_HOVER_OPEN_MS : HOVER_OPEN_MS;
       hoverTimer = setTimeout(() => {
@@ -126,6 +127,10 @@
       exitTimer = setTimeout(() => {
         onStateChange("idle");
       }, EXIT_GRACE_MS);
+    } else if (notchState === "shelf" && !pauseCollapse) {
+      exitTimer = setTimeout(() => {
+        onStateChange("idle");
+      }, EXIT_GRACE_MS);
     }
   }
 
@@ -137,6 +142,7 @@
     ) {
       return;
     }
+    if (isUtilityState(notchState)) return;
     if (notchState !== "expanded") {
       clearTimers();
       onStateChange("expanded");

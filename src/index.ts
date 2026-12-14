@@ -61,3 +61,9 @@ export {
   setFocusGuard,
   setKeyboardMode
 } from "./core/tauri";
+export {
+  canAcceptDrop,
+  canStartCapture,
+  isUtilityState,
+  shouldQueueDue
+} from "./core/utility";
