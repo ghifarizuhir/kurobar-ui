@@ -9,4 +9,12 @@ describe("Icon", () => {
     expect(container.innerHTML).toContain("<svg");
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
+
+  it("renders the shelf category icons", () => {
+    for (const name of ["shelf", "file", "image"] as const) {
+      const { container, unmount } = render(Icon, { name });
+      expect(container.innerHTML).toContain("<svg");
+      unmount();
+    }
+  });
 });

@@ -1,13 +1,21 @@
 <script lang="ts">
   import EqualizerBars from "./EqualizerBars.svelte";
   import Icon from "./Icon.svelte";
+  import ShelfBadge from "./ShelfBadge.svelte";
 
   interface Props {
     playing: boolean;
     artUrl?: string;
+    shelfCount?: number;
+    onOpenShelf?: () => void;
   }
 
-  let { playing, artUrl = "" }: Props = $props();
+  let {
+    playing,
+    artUrl = "",
+    shelfCount = 0,
+    onOpenShelf = () => {},
+  }: Props = $props();
   let imgFailed = $state(false);
 
   $effect(() => {
@@ -33,6 +41,9 @@
     <span class="paused-icon">
       <Icon name="pause" size={14} />
     </span>
+  {/if}
+  {#if shelfCount > 0}
+    <ShelfBadge count={shelfCount} onOpen={onOpenShelf} />
   {/if}
 </div>
 

@@ -1,12 +1,23 @@
 <script lang="ts">
+  import ShelfBadge from "./ShelfBadge.svelte";
+
   interface Props {
     clock: string;
     reminder?: string | null;
     lookX?: number;
     lookY?: number;
+    shelfCount?: number;
+    onOpenShelf?: () => void;
   }
 
-  let { clock, reminder = null, lookX = 0, lookY = 0 }: Props = $props();
+  let {
+    clock,
+    reminder = null,
+    lookX = 0,
+    lookY = 0,
+    shelfCount = 0,
+    onOpenShelf = () => {},
+  }: Props = $props();
 </script>
 
 <div class="idle-pill">
@@ -38,6 +49,9 @@
       </g>
     </svg>
   {/if}
+  {#if shelfCount > 0}
+    <ShelfBadge count={shelfCount} onOpen={onOpenShelf} />
+  {/if}
 </div>
 
 <style>
@@ -59,6 +73,10 @@
 
   .next-rem {
     color: var(--status-amber);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .mini-bot {

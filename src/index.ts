@@ -20,6 +20,7 @@ export { default as RemindersPanel } from "./components/RemindersPanel.svelte";
 export type { ReminderItem } from "./components/RemindersPanel.svelte";
 export { default as SettingsPanel } from "./components/SettingsPanel.svelte";
 export type { AppSettingsView } from "./components/SettingsPanel.svelte";
+export { default as ShelfBadge } from "./components/ShelfBadge.svelte";
 export { default as StatusFooter } from "./components/StatusFooter.svelte";
 export type {
   BatterySnapshot,

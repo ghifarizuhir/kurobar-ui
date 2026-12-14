@@ -28,6 +28,9 @@
   import botSvg from "../assets/icons/bot.svg?raw";
   import moreSvg from "../assets/icons/more.svg?raw";
   import hubSvg from "../assets/icons/hub.svg?raw";
+  import shelfSvg from "../assets/icons/shelf.svg?raw";
+  import fileSvg from "../assets/icons/file.svg?raw";
+  import imageSvg from "../assets/icons/image.svg?raw";
 
   const ICONS = {
     play: playSvg,
@@ -59,6 +62,9 @@
     bot: botSvg,
     more: moreSvg,
     hub: hubSvg,
+    shelf: shelfSvg,
+    file: fileSvg,
+    image: imageSvg,
   } as const;
 
   export type IconName = keyof typeof ICONS;
