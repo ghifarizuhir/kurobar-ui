@@ -19,6 +19,7 @@
   let root = $state<HTMLElement | null>(null);
   let selection = $state<SelectionRect | null>(null);
   let dragging = $state(false);
+  let activePointer: number | null = null;
   let start = { x: 0, y: 0 };
   let viewport = $state({ width: 0, height: 0 });
 
@@ -41,17 +42,54 @@
     };
   }
 
-  function onMouseDown(event: MouseEvent) {
+  function releasePointer(id: number | null) {
+    if (!root || id === null || typeof root.releasePointerCapture !== "function") return;
+    try {
+      if (
+        typeof root.hasPointerCapture !== "function" ||
+        root.hasPointerCapture(id)
+      ) {
+        root.releasePointerCapture(id);
+      }
+    } catch {
+      // Capture may already have been released by the browser.
+    }
+  }
+
+  function cancelDrag() {
+    releasePointer(activePointer);
+    activePointer = null;
+    dragging = false;
+    selection = null;
+  }
+
+  function onPointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
     event.preventDefault();
+    const id = event.pointerId ?? 0;
+    activePointer = id;
+    if (root && typeof root.setPointerCapture === "function") {
+      try {
+        root.setPointerCapture(id);
+      } catch {
+        // Window-level events still track the drag if capture is unavailable.
+      }
+    }
     const p = point(event);
     start = p;
     selection = { x: p.x, y: p.y, width: 0, height: 0 };
     dragging = true;
   }
 
-  function onMouseMove(event: MouseEvent) {
+  function onPointerMove(event: PointerEvent) {
     if (!dragging) return;
+    if (
+      activePointer !== null &&
+      event.pointerId !== undefined &&
+      event.pointerId !== activePointer
+    ) {
+      return;
+    }
     const p = point(event);
     selection = {
       x: Math.min(start.x, p.x),
@@ -61,9 +99,19 @@
     };
   }
 
-  function onMouseUp() {
+  function onPointerUp(event: PointerEvent) {
     if (!dragging) return;
+    if (
+      activePointer !== null &&
+      event.pointerId !== undefined &&
+      event.pointerId !== activePointer
+    ) {
+      return;
+    }
     dragging = false;
+    const id = activePointer;
+    activePointer = null;
+    releasePointer(id);
     if (!selection) return;
     const rect = physicalRect(selection, viewport, {
       width: imageWidth,
@@ -74,6 +122,14 @@
     } else {
       selection = null;
     }
+  }
+
+  function onPointerCancel() {
+    if (dragging) cancelDrag();
+  }
+
+  function onLostPointerCapture() {
+    if (dragging) cancelDrag();
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -92,17 +148,15 @@
     measure();
     root?.focus();
     window.addEventListener("resize", measure);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("blur", cancelDrag);
     return () => {
       window.removeEventListener("resize", measure);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("blur", cancelDrag);
     };
   });
 
   onDestroy(() => {
-    dragging = false;
+    cancelDrag();
   });
 </script>
 
@@ -113,7 +167,11 @@
   aria-label="Screenshot region selection"
   tabindex="-1"
   bind:this={root}
-  onmousedown={onMouseDown}
+  onpointerdown={onPointerDown}
+  onpointermove={onPointerMove}
+  onpointerup={onPointerUp}
+  onpointercancel={onPointerCancel}
+  onlostpointercapture={onLostPointerCapture}
   onkeydown={onKeyDown}
   oncontextmenu={onContextMenu}
 >

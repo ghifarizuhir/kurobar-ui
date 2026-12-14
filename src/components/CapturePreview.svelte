@@ -39,7 +39,9 @@
         ? "Shelf full — clear items first"
         : formatBytes(sizeBytes),
   );
-  const primaryLabel = $derived(error ? "Try again" : "Save to shelf");
+  const primaryLabel = $derived(
+    saving ? "Saving…" : error ? "Try again" : "Save to shelf"
+  );
 </script>
 
 <section class="capture-preview" aria-label="Screenshot preview">
@@ -76,9 +78,14 @@
       <span class="discarded-sub">The file will be deleted in 5s.</span>
     </div>
     <footer class="foot">
-      <span class="meta">You can still bring it back.</span>
+      <span class:error class="meta">{error || "You can still bring it back."}</span>
       <div class="actions">
-        <button type="button" class="primary capture-save" onclick={onUndo}>
+        <button
+          type="button"
+          class="primary capture-save"
+          disabled={saving}
+          onclick={onUndo}
+        >
           Undo
         </button>
       </div>

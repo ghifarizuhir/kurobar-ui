@@ -70,4 +70,32 @@ describe("CapturePreview", () => {
     expect(getByText("Couldn't save — try again.")).toBeTruthy();
     expect(getByRole("button", { name: "Try again" })).toBeTruthy();
   });
+
+  it("shows saving label and disables both actions while saving", () => {
+    const { getByRole } = render(CapturePreview, {
+      ...base,
+      saving: true,
+      onSave: vi.fn(),
+      onDiscard: vi.fn(),
+      onUndo: vi.fn()
+    });
+    const save = getByRole("button", { name: "Saving…" }) as HTMLButtonElement;
+    const discard = getByRole("button", { name: "Discard" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    expect(discard.disabled).toBe(true);
+  });
+
+  it("shows discard error and disables undo while busy", () => {
+    const { getByText, getByRole } = render(CapturePreview, {
+      ...base,
+      mode: "discarded",
+      error: "Couldn't discard — Esc to retry.",
+      saving: true,
+      onSave: vi.fn(),
+      onDiscard: vi.fn(),
+      onUndo: vi.fn()
+    });
+    expect(getByText("Couldn't discard — Esc to retry.")).toBeTruthy();
+    expect((getByRole("button", { name: "Undo" }) as HTMLButtonElement).disabled).toBe(true);
+  });
 });

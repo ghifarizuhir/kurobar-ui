@@ -38,6 +38,7 @@ export interface CaptureReadyPayload {
   width: number;
   height: number;
   size_bytes: number;
+  generation: number;
 }
 
 export type ShelfItemKind = "screenshot" | "file";
