@@ -1,6 +1,7 @@
 export { default as AiUsagePanel } from "./components/AiUsagePanel.svelte";
 export type { AiToolQuota } from "./components/AiUsagePanel.svelte";
 export { default as BatteryGlyph } from "./components/BatteryGlyph.svelte";
+export { default as CapturePreview } from "./components/CapturePreview.svelte";
 export { default as EqualizerBars } from "./components/EqualizerBars.svelte";
 export { default as ExpandedHeader } from "./components/ExpandedHeader.svelte";
 export type { ActiveTool } from "./components/ExpandedHeader.svelte";
