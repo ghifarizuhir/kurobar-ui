@@ -169,6 +169,12 @@
 
   onDestroy(() => {
     if (speakTimer) clearTimeout(speakTimer);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (botState !== "idle") {
+      void safeInvoke("voice_cancel");
+    }
     unlistenVoice?.();
   });
 </script>
@@ -286,8 +292,8 @@
   }
 
   .voice-pill.primary {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-fill);
+    border-color: var(--accent-fill);
   }
 
   .type-link {

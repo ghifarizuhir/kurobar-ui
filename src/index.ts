@@ -53,4 +53,10 @@ export {
   type SpringConfig,
   type SpringState
 } from "./core/spring";
-export { hasTauri, safeInvoke, safeListen, setFocusGuard } from "./core/tauri";
+export {
+  hasTauri,
+  safeInvoke,
+  safeListen,
+  setFocusGuard,
+  setKeyboardMode
+} from "./core/tauri";

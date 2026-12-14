@@ -161,7 +161,7 @@
     padding: 0 12px;
     border-radius: 13px;
     border: none;
-    background: var(--accent);
+    background: var(--accent-fill);
     color: #ffffff;
     font-size: 12px;
     font-weight: 600;

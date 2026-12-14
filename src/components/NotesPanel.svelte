@@ -407,7 +407,7 @@
     padding: 0 12px;
     border-radius: 13px;
     border: none;
-    background: var(--accent);
+    background: var(--accent-fill);
     color: #ffffff;
     font-size: 12px;
     font-weight: 600;
@@ -473,6 +473,11 @@
     font-size: 13px;
     outline: none;
     user-select: text;
+  }
+
+  .inline-edit:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .card-meta {

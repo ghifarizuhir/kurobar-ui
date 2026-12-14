@@ -13,6 +13,7 @@
     activeTool: ActiveTool;
     onSelectTool: (tool: ActiveTool) => void;
     onOpenHub?: () => void;
+    keyboardMode?: boolean;
     battery: BatterySnapshot;
     bluetooth: BluetoothDevice[];
     volume: VolumeSnapshot;
@@ -29,6 +30,7 @@
     activeTool,
     onSelectTool,
     onOpenHub,
+    keyboardMode = false,
     battery,
     bluetooth,
     volume,
@@ -42,7 +44,14 @@
 
 <div class="expanded-shell" class:collapsing>
   <div class="shell-chrome header-chrome">
-    <ExpandedHeader {clock} {dateLabel} {activeTool} {onSelectTool} {onOpenHub} />
+    <ExpandedHeader
+      {clock}
+      {dateLabel}
+      {activeTool}
+      {onSelectTool}
+      {onOpenHub}
+      {keyboardMode}
+    />
   </div>
 
   <div class="main-stage">

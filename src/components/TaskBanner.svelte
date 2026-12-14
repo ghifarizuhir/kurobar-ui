@@ -155,7 +155,7 @@
   }
 
   .pill.primary {
-    background: var(--accent);
+    background: var(--accent-fill);
   }
 
   .pill:hover {

@@ -49,6 +49,8 @@
   --ink-faint: rgba(255, 255, 255, 0.56);
 
   --accent: #0a84ff;
+  /* 5.04:1 with white text; --accent itself is 3.65:1. */
+  --accent-fill: #0a6ed1;
   --on-accent: #ffffff;
   --status-green: #30d158;
   --status-amber: #ff9f0a;

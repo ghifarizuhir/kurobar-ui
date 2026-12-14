@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import Icon, { type IconName } from "./Icon.svelte";
 
   export type ActiveTool = "home" | "media" | "notes" | "reminders" | "ai" | "settings";
@@ -10,9 +10,17 @@
     activeTool: ActiveTool;
     onSelectTool: (tool: ActiveTool) => void;
     onOpenHub?: () => void;
+    keyboardMode?: boolean;
   }
 
-  let { clock, dateLabel, activeTool, onSelectTool, onOpenHub }: Props = $props();
+  let {
+    clock,
+    dateLabel,
+    activeTool,
+    onSelectTool,
+    onOpenHub,
+    keyboardMode = false
+  }: Props = $props();
 
   const primary: { id: "home" | "media" | "notes" | "reminders"; icon: IconName; label: string }[] = [
     { id: "home", icon: "bot", label: "Agent" },
@@ -28,17 +36,109 @@
 
   let menuOpen = $state(false);
   let overflowRoot = $state<HTMLElement | null>(null);
+  let navEl = $state<HTMLElement | null>(null);
+  let triggerEl = $state<HTMLButtonElement | null>(null);
+  let focusIndex = $state(0);
 
   let overflowActive = $derived(activeTool === "ai" || activeTool === "settings");
+
+  $effect(() => {
+    const index = primary.findIndex((tool) => tool.id === activeTool);
+    focusIndex = index >= 0 ? index : 4;
+  });
+
+  $effect(() => {
+    if (!keyboardMode) return;
+    const target = navEl?.querySelector<HTMLElement>('.icon-btn[tabindex="0"]');
+    target?.focus();
+  });
+
+  function menuItems() {
+    return Array.from(
+      overflowRoot?.querySelectorAll<HTMLButtonElement>(".menu-item") ?? []
+    );
+  }
+
+  function focusMenuItem(index: number) {
+    menuItems()[index]?.focus();
+  }
+
+  function closeMenu(returnFocus = false) {
+    menuOpen = false;
+    if (returnFocus) triggerEl?.focus();
+  }
 
   function pick(tool: ActiveTool) {
     menuOpen = false;
     onSelectTool(tool);
+    triggerEl?.focus();
   }
 
   function openHub() {
     menuOpen = false;
     onOpenHub?.();
+    triggerEl?.focus();
+  }
+
+  async function toggleMenu(event: MouseEvent) {
+    event.stopPropagation();
+    menuOpen = !menuOpen;
+    if (!menuOpen) return;
+    await tick();
+    focusMenuItem(0);
+  }
+
+  function handleMenuKey(event: KeyboardEvent) {
+    const items = menuItems();
+    if (!items.length) return;
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    let next = index;
+
+    if (event.key === "ArrowDown") {
+      next = index < 0 ? 0 : (index + 1) % items.length;
+    } else if (event.key === "ArrowUp") {
+      next = index <= 0 ? items.length - 1 : index - 1;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = items.length - 1;
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMenu(true);
+      return;
+    } else if (event.key === "Tab") {
+      closeMenu(false);
+      return;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    items[next]?.focus();
+  }
+
+  function handleNavKey(event: KeyboardEvent) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const buttons = Array.from(
+      navEl?.querySelectorAll<HTMLButtonElement>(".icon-btn") ?? []
+    );
+    if (!buttons.length) return;
+
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    let next = index;
+    if (event.key === "ArrowRight") {
+      next = index < 0 ? 0 : (index + 1) % buttons.length;
+    } else if (event.key === "ArrowLeft") {
+      next = index <= 0 ? buttons.length - 1 : index - 1;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = buttons.length - 1;
+    }
+
+    event.preventDefault();
+    buttons[next]?.focus();
   }
 
   function handleDocClick(event: MouseEvent) {
@@ -57,8 +157,15 @@
 <header class="expanded-header">
   <span class="clock tnum" aria-label={`Time ${clock}, ${dateLabel}`}>{clock} · {dateLabel}</span>
 
-  <nav class="tool-bar" aria-label="Notch Tools">
-    {#each primary as tool (tool.id)}
+  <div
+    class="tool-bar"
+    aria-label="Notch Tools"
+    role="toolbar"
+    tabindex="-1"
+    bind:this={navEl}
+    onkeydown={handleNavKey}
+  >
+    {#each primary as tool, i (tool.id)}
       <button
         type="button"
         class="icon-btn"
@@ -66,6 +173,8 @@
         aria-label={tool.label}
         aria-pressed={activeTool === tool.id}
         data-label={tool.label}
+        tabindex={focusIndex === i ? 0 : -1}
+        onfocus={() => (focusIndex = i)}
         onclick={() => pick(tool.id)}
       >
         <Icon name={tool.icon} size={15} />
@@ -82,16 +191,22 @@
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         data-label="More"
-        onclick={(event) => {
-          event.stopPropagation();
-          menuOpen = !menuOpen;
-        }}
+        bind:this={triggerEl}
+        tabindex={focusIndex === 4 ? 0 : -1}
+        onfocus={() => (focusIndex = 4)}
+        onclick={toggleMenu}
       >
         <Icon name="more" size={15} />
       </button>
 
       {#if menuOpen}
-        <div class="menu" role="menu" aria-label="More tools">
+        <div
+          class="menu"
+          role="menu"
+          aria-label="More tools"
+          tabindex="-1"
+          onkeydown={handleMenuKey}
+        >
           {#each overflow as tool (tool.id)}
             <button
               type="button"
@@ -99,6 +214,7 @@
               class:active={activeTool === tool.id}
               role="menuitemradio"
               aria-checked={activeTool === tool.id}
+              tabindex="-1"
               onclick={() => pick(tool.id)}
             >
               <Icon name={tool.icon} size={14} />
@@ -109,14 +225,20 @@
             </button>
           {/each}
           <div class="menu-sep" role="separator"></div>
-          <button type="button" class="menu-item" role="menuitem" onclick={openHub}>
+          <button
+            type="button"
+            class="menu-item"
+            role="menuitem"
+            tabindex="-1"
+            onclick={openHub}
+          >
             <Icon name="hub" size={14} />
             <span>Open Hub</span>
           </button>
         </div>
       {/if}
     </div>
-  </nav>
+  </div>
 </header>
 
 <style>

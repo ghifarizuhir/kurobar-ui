@@ -298,12 +298,17 @@
     border-color: var(--accent);
   }
 
+  .key-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .save-pill {
     border: 0;
     height: 26px;
     padding: 0 12px;
     border-radius: var(--r-pill);
-    background: var(--accent);
+    background: var(--accent-fill);
     color: var(--on-accent);
     font-family: var(--font-sans);
     font-size: 11px;

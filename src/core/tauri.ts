@@ -19,7 +19,15 @@ export async function safeListen<T>(
   return listen<T>(event, (e) => handler(e.payload));
 }
 
+let keyboardMode = false;
+
+/** Keyboard mode keeps the overlay focusable while the user navigates it. */
+export function setKeyboardMode(active: boolean): void {
+  keyboardMode = active;
+}
+
 export async function setFocusGuard(focusable: boolean): Promise<void> {
+  if (!focusable && keyboardMode) return;
   try {
     await safeInvoke("set_notch_focusable", { focusable });
   } catch {
