@@ -30,6 +30,9 @@
   let composerText = $state("");
   let adding = $state(false);
   let composerError = $state("");
+  let removingId = $state<number | null>(null);
+  let rowError = $state("");
+  let failedDismissId = $state<number | null>(null);
 
   onMount(async () => {
     try {
@@ -41,17 +44,28 @@
   });
 
   async function dismiss(id: number) {
+    if (removingId !== null) return;
+    removingId = id;
+    rowError = "";
+    failedDismissId = null;
     try {
       await safeInvoke("dismiss_reminder", { id });
+      onRemindersChange(reminders.filter((r) => r.id !== id));
     } catch {
-      // Ignore
+      rowError = "Couldn't dismiss reminder.";
+      failedDismissId = id;
+    } finally {
+      removingId = null;
     }
-    onRemindersChange(reminders.filter((r) => r.id !== id));
   }
 
   function isSoon(dueAt: number): boolean {
     const diff = dueAt - Math.floor(Date.now() / 1000);
-    return diff <= 1800;
+    return diff >= 0 && diff <= 1800;
+  }
+
+  function isOverdue(dueAt: number): boolean {
+    return dueAt < Math.floor(Date.now() / 1000);
   }
 
   function handleFocus() {
@@ -124,6 +138,21 @@
     <div class="composer-error" role="status" aria-live="polite">{composerError}</div>
   {/if}
 
+  {#if rowError}
+    <div class="row-error" role="status" aria-live="polite">
+      <span>{rowError}</span>
+      {#if failedDismissId !== null}
+        <button
+          type="button"
+          class="row-error-retry"
+          onclick={() => void dismiss(failedDismissId as number)}
+        >
+          Retry
+        </button>
+      {/if}
+    </div>
+  {/if}
+
   {#if reminders.length === 0}
     <div class="empty-card">
       <span class="empty-hint">
@@ -143,14 +172,19 @@
       {#each reminders as item (item.id)}
         <div class="reminder-row">
           <div class="row-left">
-            <span class="due-badge tnum" class:soon={isSoon(item.due_at)}>{item.formatted_due}</span>
+            <span
+              class="due-badge tnum"
+              class:soon={isSoon(item.due_at)}
+              class:overdue={isOverdue(item.due_at)}
+            >{item.formatted_due}</span>
             <span class="row-title">{item.title}</span>
           </div>
           <button
             type="button"
             class="done-btn"
-            aria-label="Complete reminder"
-            title="Mark done"
+            aria-label="Dismiss reminder"
+            title="Dismiss reminder"
+            disabled={removingId === item.id}
             onclick={() => dismiss(item.id)}
           >
             <Icon name="check" size={13} />
@@ -339,8 +373,36 @@
   }
 
   .due-badge.soon {
-    color: #64b5ff;
-    background: rgba(10, 132, 255, 0.16);
+    color: var(--status-amber);
+    background: rgba(255, 159, 10, 0.16);
+  }
+
+  .due-badge.overdue {
+    color: var(--status-red);
+    background: rgba(255, 69, 58, 0.16);
+  }
+
+  .row-error {
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--status-red);
+  }
+
+  .row-error-retry {
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 
   .row-title {
@@ -367,6 +429,11 @@
 
   .done-btn:hover {
     background: rgba(48, 209, 88, 0.22);
-    color: var(--success);
+    color: var(--status-green);
+  }
+
+  .done-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 </style>

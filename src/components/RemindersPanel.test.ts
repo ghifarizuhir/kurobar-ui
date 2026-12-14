@@ -25,6 +25,27 @@ beforeEach(() => {
   invoke.mockReset();
 });
 
+describe("RemindersPanel recovery", () => {
+  it("keeps the reminder and offers retry when dismissal fails", async () => {
+    invoke.mockResolvedValueOnce([reminder]);
+    invoke.mockRejectedValueOnce(new Error("database unavailable"));
+    const onRemindersChange = vi.fn();
+
+    const { getByRole, findByText } = render(RemindersPanel, {
+      reminders: [reminder],
+      onRemindersChange,
+      onAskAgent: vi.fn()
+    });
+
+    await waitFor(() => expect(onRemindersChange).toHaveBeenCalledWith([reminder]));
+    onRemindersChange.mockClear();
+    await fireEvent.click(getByRole("button", { name: "Dismiss reminder" }));
+
+    expect(await findByText("Couldn't dismiss reminder.")).toBeTruthy();
+    expect(onRemindersChange).not.toHaveBeenCalled();
+  });
+});
+
 describe("RemindersPanel capture", () => {
   it("adds a reminder from the inline composer", async () => {
     invoke.mockResolvedValueOnce([]);

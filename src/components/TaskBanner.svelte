@@ -7,9 +7,9 @@
     tone?: "amber" | "blue";
     error?: string;
     primaryLabel?: string;
-    secondaryLabel?: string;
+    secondaryLabel?: string | null;
     onPrimary: () => void;
-    onSecondary: () => void;
+    onSecondary?: () => void;
   }
 
   let {
@@ -22,9 +22,13 @@
     onPrimary,
     onSecondary,
   }: Props = $props();
+
 </script>
 
-<div class="task-banner" role="alert">
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class="task-banner" role="alert" onclick={(event) => event.stopPropagation()}>
   <div class="left">
     <div class="badge" class:blue={tone === "blue"}>
       <Icon name="bell-reminder" size={16} />
@@ -36,16 +40,18 @@
   </div>
 
   <div class="actions">
-    <button
-      type="button"
-      class="pill secondary"
-      onclick={(event) => {
-        event.stopPropagation();
-        onSecondary();
-      }}
-    >
-      {secondaryLabel}
-    </button>
+    {#if secondaryLabel && onSecondary}
+      <button
+        type="button"
+        class="pill secondary"
+        onclick={(event) => {
+          event.stopPropagation();
+          onSecondary?.();
+        }}
+      >
+        {secondaryLabel}
+      </button>
+    {/if}
     <button
       type="button"
       class="pill primary"

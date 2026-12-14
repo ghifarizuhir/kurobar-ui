@@ -30,13 +30,26 @@ describe("TaskBanner", () => {
     expect(onShellClick).not.toHaveBeenCalled();
   });
 
-  it("lets clicks on the banner body reach the shell", async () => {
+  it("keeps banner body clicks inside the banner", async () => {
     const onShellClick = vi.fn();
     const { getByText } = render(TaskBannerHarness, { onShellClick });
 
     await fireEvent.click(getByText("Standup"));
 
-    expect(onShellClick).toHaveBeenCalledOnce();
+    expect(onShellClick).not.toHaveBeenCalled();
+  });
+
+  it("renders a single undo action without snooze", () => {
+    const { getByRole, queryByRole } = render(TaskBanner, {
+      title: "Reminder dismissed",
+      subtitle: "Standup",
+      primaryLabel: "Undo",
+      secondaryLabel: null,
+      onPrimary: vi.fn()
+    });
+
+    expect(getByRole("button", { name: "Undo" })).toBeTruthy();
+    expect(queryByRole("button", { name: /Snooze/ })).toBeNull();
   });
 
   it("shows a save failure in the subtitle", () => {
