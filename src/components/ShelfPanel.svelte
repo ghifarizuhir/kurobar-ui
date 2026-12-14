@@ -7,15 +7,29 @@
     items: ShelfRow[];
     stats: ShelfStatsView;
     error?: string;
+    status?: string;
+    exportingUuid?: string | null;
+    onExport: (uuid: string) => void;
     onRemove: (uuid: string) => void;
     onClear: () => void;
     onClose: () => void;
   }
 
-  let { items, stats, error = "", onRemove, onClear, onClose }: Props = $props();
+  let {
+    items,
+    stats,
+    error = "",
+    status = "",
+    exportingUuid = null,
+    onExport,
+    onRemove,
+    onClear,
+    onClose,
+  }: Props = $props();
   let confirming = $state(false);
 
   const itemLabel = $derived(`${stats.count} ${stats.count === 1 ? "item" : "items"}`);
+  const busy = $derived(exportingUuid !== null);
 
   function confirmClear() {
     confirming = false;
@@ -29,14 +43,24 @@
     <div class="head-actions">
       {#if confirming}
         <span class="confirm-label">Clear all?</span>
-        <button type="button" class="danger" onclick={confirmClear}>Confirm clear</button>
-        <button type="button" class="text-btn" onclick={() => (confirming = false)}>Cancel</button>
+        <button type="button" class="danger" disabled={busy} onclick={confirmClear}>
+          Confirm clear
+        </button>
+        <button type="button" class="text-btn" disabled={busy} onclick={() => (confirming = false)}>
+          Cancel
+        </button>
       {:else}
-        <button type="button" class="text-btn" onclick={() => (confirming = true)}>
+        <button type="button" class="text-btn" disabled={busy} onclick={() => (confirming = true)}>
           Clear all
         </button>
       {/if}
-      <button type="button" class="icon-btn" aria-label="Close shelf" onclick={onClose}>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="Close shelf"
+        disabled={busy}
+        onclick={onClose}
+      >
         <Icon name="close" size={13} />
       </button>
     </div>
@@ -44,6 +68,8 @@
 
   {#if error}
     <p class="error">{error}</p>
+  {:else if status}
+    <p class="status">{status}</p>
   {/if}
 
   <div class="rows">
@@ -70,8 +96,19 @@
           </div>
           <button
             type="button"
+            class="export"
+            aria-label={`Save a copy of ${item.display_name}`}
+            title="Save a copy…"
+            disabled={busy}
+            onclick={() => onExport(item.uuid)}
+          >
+            <Icon name="export" size={13} />
+          </button>
+          <button
+            type="button"
             class="remove"
             aria-label={`Remove ${item.display_name}`}
+            disabled={busy}
             onclick={() => onRemove(item.uuid)}
           >
             <Icon name="close" size={12} />
@@ -134,7 +171,7 @@
     color: var(--ink-dim);
   }
 
-  .text-btn:hover {
+  .text-btn:not(:disabled):hover {
     color: var(--ink-primary);
     background: var(--surface-hover);
   }
@@ -143,8 +180,17 @@
     color: var(--status-red);
   }
 
-  .danger:hover {
+  .danger:not(:disabled):hover {
     background: rgba(255, 90, 90, 0.12);
+  }
+
+  .text-btn:disabled,
+  .danger:disabled,
+  .icon-btn:disabled,
+  .export:disabled,
+  .remove:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .confirm-label {
@@ -167,7 +213,7 @@
     flex-shrink: 0;
   }
 
-  .icon-btn:hover {
+  .icon-btn:not(:disabled):hover {
     color: var(--ink-primary);
     background: var(--surface-hover);
   }
@@ -175,19 +221,28 @@
   .text-btn:focus-visible,
   .danger:focus-visible,
   .icon-btn:focus-visible,
+  .export:focus-visible,
   .remove:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
 
-  .error {
+  .error,
+  .status {
     margin: 0;
     font-size: 10px;
-    color: var(--status-red);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     flex-shrink: 0;
+  }
+
+  .error {
+    color: var(--status-red);
+  }
+
+  .status {
+    color: var(--ink-dim);
   }
 
   .rows {
@@ -258,6 +313,7 @@
     color: var(--ink-faint);
   }
 
+  .export,
   .remove {
     width: 24px;
     height: 24px;
@@ -272,7 +328,12 @@
     flex-shrink: 0;
   }
 
-  .remove:hover {
+  .export:not(:disabled):hover {
+    color: var(--ink-primary);
+    background: var(--surface-hover);
+  }
+
+  .remove:not(:disabled):hover {
     color: var(--status-red);
     background: rgba(255, 90, 90, 0.12);
   }

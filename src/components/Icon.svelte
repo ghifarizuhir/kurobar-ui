@@ -31,6 +31,7 @@
   import shelfSvg from "../assets/icons/shelf.svg?raw";
   import fileSvg from "../assets/icons/file.svg?raw";
   import imageSvg from "../assets/icons/image.svg?raw";
+  import exportSvg from "../assets/icons/export.svg?raw";
 
   const ICONS = {
     play: playSvg,
@@ -65,6 +66,7 @@
     shelf: shelfSvg,
     file: fileSvg,
     image: imageSvg,
+    export: exportSvg,
   } as const;
 
   export type IconName = keyof typeof ICONS;
