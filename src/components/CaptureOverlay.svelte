@@ -118,6 +118,7 @@
   oncontextmenu={onContextMenu}
 >
   <img src={imageUrl} alt="" draggable="false" />
+  <div class="dim" class:hidden={Boolean(selection)}></div>
 
   {#if selection}
     <div
@@ -159,6 +160,17 @@
     object-fit: fill;
     pointer-events: none;
     animation: overlay-in 120ms ease-out both;
+  }
+
+  .dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .dim.hidden {
+    display: none;
   }
 
   .selection {

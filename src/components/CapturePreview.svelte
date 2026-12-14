@@ -45,7 +45,9 @@
 <section class="capture-preview" aria-label="Screenshot preview">
   <header class="head">
     <span class="title">Screenshot</span>
-    <span class="dims tnum">{width} × {height}</span>
+    {#if mode === "preview"}
+      <span class="dims tnum">{width} × {height}</span>
+    {/if}
   </header>
 
   {#if mode === "preview"}
@@ -116,9 +118,9 @@
   .image {
     flex: 1;
     min-height: 0;
-    border: 1px solid var(--line);
+    border: 1px solid var(--hairline);
     border-radius: 12px;
-    background: var(--surface-2);
+    background: var(--art-fallback);
     overflow: hidden;
   }
 
@@ -137,9 +139,9 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--hairline);
     border-radius: 12px;
-    background: var(--surface-2);
+    background: var(--art-fallback);
   }
 
   .discarded-title {
@@ -203,7 +205,7 @@
   }
 
   .ghost {
-    border: 1px solid var(--line);
+    border: 1px solid var(--hairline);
     background: transparent;
     color: var(--ink-dim);
   }
