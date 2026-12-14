@@ -222,7 +222,7 @@
     width: 32px;
     height: 24px;
     border-radius: 4px;
-    background: var(--surface-2);
+    background: var(--art-fallback);
     display: grid;
     place-items: center;
     color: var(--ink-dim);
