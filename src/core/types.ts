@@ -66,3 +66,10 @@ export interface ShelfStatsView {
   max_items: number;
   max_total_bytes: number;
 }
+
+export interface DropValidation {
+  ok: boolean;
+  count: number;
+  total_bytes: number;
+  error: string | null;
+}
