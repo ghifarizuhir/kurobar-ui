@@ -1,6 +1,7 @@
 export { default as AiUsagePanel } from "./components/AiUsagePanel.svelte";
 export type { AiToolQuota } from "./components/AiUsagePanel.svelte";
 export { default as BatteryGlyph } from "./components/BatteryGlyph.svelte";
+export { default as CaptureOverlay } from "./components/CaptureOverlay.svelte";
 export { default as CapturePreview } from "./components/CapturePreview.svelte";
 export { default as DropTarget } from "./components/DropTarget.svelte";
 export { default as EqualizerBars } from "./components/EqualizerBars.svelte";
@@ -77,3 +78,8 @@ export {
   isUtilityState,
   shouldQueueDue
 } from "./core/utility";
+export {
+  physicalRect,
+  type PhysicalRect,
+  type SelectionRect
+} from "./core/selection";
