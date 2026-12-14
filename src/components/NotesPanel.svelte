@@ -29,6 +29,9 @@
   let error = $state("");
   let retryKind = $state<"load" | "delete" | null>(null);
   let failedDeleteId = $state<number | null>(null);
+  let composerText = $state("");
+  let adding = $state(false);
+  let composerError = $state("");
 
   let editInputEl = $state<HTMLInputElement | null>(null);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
@@ -67,6 +70,23 @@
   function handleBlur() {
     onFocusChange(false);
     void setFocusGuard(false);
+  }
+
+  async function addNote() {
+    const content = composerText.trim();
+    if (!content || adding) return;
+    adding = true;
+    composerError = "";
+    try {
+      const created = await safeInvoke<NoteItem>("add_note_item", { content });
+      if (!created) throw new Error("add failed");
+      notes = [created, ...notes];
+      composerText = "";
+    } catch {
+      composerError = "Couldn't save note.";
+    } finally {
+      adding = false;
+    }
   }
 
   async function startEdit(item: NoteItem) {
@@ -201,19 +221,46 @@
     </div>
   {/if}
 
+  <form
+    class="composer"
+    onsubmit={(e) => {
+      e.preventDefault();
+      void addNote();
+    }}
+  >
+    <input
+      type="text"
+      class="composer-input"
+      placeholder="Type a note…"
+      bind:value={composerText}
+      onfocus={handleFocus}
+      onblur={handleBlur}
+    />
+    <button
+      type="submit"
+      class="composer-add"
+      aria-label="Add note"
+      disabled={!composerText.trim() || adding}
+    >
+      Add
+    </button>
+  </form>
+
+  {#if composerError}
+    <div class="composer-error" role="status" aria-live="polite">{composerError}</div>
+  {/if}
+
   {#if notes.length === 0}
     <div class="empty-card">
+      <span class="empty-hint">
+        {voiceAvailable
+          ? "No notes yet — type above, or dictate with Agent."
+          : "No notes yet — type above."}
+      </span>
       {#if voiceAvailable}
-        <span class="empty-hint">No notes yet — ask Agent to jot something down</span>
         <button type="button" class="primary-cta" onclick={onAskAgent}>
           <Icon name="mic" size={12} />
           <span>Dictate Note</span>
-        </button>
-      {:else}
-        <span class="empty-hint">No notes yet — add an OpenRouter key to dictate, or type in the Hub</span>
-        <button type="button" class="primary-cta" onclick={onAskAgent}>
-          <Icon name="settings" size={12} />
-          <span>Add key</span>
         </button>
       {/if}
     </div>
@@ -299,6 +346,60 @@
     font-weight: 600;
     color: var(--ink-dim);
     letter-spacing: 0.03em;
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .composer-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-input-rest);
+    border-radius: 8px;
+    padding: 0 9px;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+  }
+
+  .composer-input::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .composer-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .composer-add {
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent-fill);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .composer-add:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .composer-error {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--status-red);
   }
 
   .error-row {

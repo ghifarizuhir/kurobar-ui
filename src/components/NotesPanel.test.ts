@@ -19,6 +19,28 @@ beforeEach(() => {
   invoke.mockReset();
 });
 
+describe("NotesPanel capture", () => {
+  it("adds a note from the inline composer and clears the input", async () => {
+    const created = { id: 2, content: "Call Sam", created_at: 0, updated_at: 0 };
+    invoke.mockResolvedValueOnce(created);
+
+    const { getByPlaceholderText, getByRole, findByText } = render(NotesPanel, {
+      onFocusChange: vi.fn(),
+      onAskAgent: vi.fn(),
+      demoNotes: []
+    });
+
+    const input = getByPlaceholderText(/Type a note/) as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "Call Sam" } });
+    await fireEvent.click(getByRole("button", { name: "Add note" }));
+
+    expect(await findByText("Call Sam")).toBeTruthy();
+    expect(input.value).toBe("");
+    expect(getByRole("button", { name: "Add note" })).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("add_note_item", { content: "Call Sam" });
+  });
+});
+
 describe("NotesPanel recovery", () => {
   it("asks for confirmation before deleting a note", async () => {
     invoke.mockResolvedValue(null);

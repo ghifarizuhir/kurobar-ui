@@ -7,26 +7,26 @@ import RemindersPanel from "./RemindersPanel.svelte";
 afterEach(cleanup);
 
 describe("first-run empty states", () => {
-  it("offers key setup instead of dictation when voice is unavailable", () => {
-    const { getByRole, queryByText } = render(NotesPanel, {
+  it("offers inline text capture instead of dictation when voice is unavailable", () => {
+    const { getByPlaceholderText, queryByText } = render(NotesPanel, {
       onFocusChange: vi.fn(),
       onAskAgent: vi.fn(),
       voiceAvailable: false
     });
 
-    expect(getByRole("button", { name: "Add key" })).toBeTruthy();
+    expect(getByPlaceholderText(/Type a note/)).toBeTruthy();
     expect(queryByText("Dictate Note")).toBeNull();
   });
 
-  it("offers key setup instead of a voice reminder when voice is unavailable", () => {
-    const { getByRole, queryByText } = render(RemindersPanel, {
+  it("offers inline text capture instead of a voice reminder when voice is unavailable", () => {
+    const { getByPlaceholderText, queryByText } = render(RemindersPanel, {
       reminders: [],
       onRemindersChange: vi.fn(),
       onAskAgent: vi.fn(),
       voiceAvailable: false
     });
 
-    expect(getByRole("button", { name: "Add key" })).toBeTruthy();
+    expect(getByPlaceholderText(/Remind me/)).toBeTruthy();
     expect(queryByText("Say a Reminder")).toBeNull();
   });
 });

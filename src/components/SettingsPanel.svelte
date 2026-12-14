@@ -37,6 +37,10 @@
   let maskedKey = $state<string | null>(null);
   let savedBanner = $state(false);
   let saveError = $state(false);
+  let savingKey = $state(false);
+  let keyStatus = $state<"idle" | "saved" | "error">("idle");
+  let bannerTimer: ReturnType<typeof setTimeout> | null = null;
+  let keyTimer: ReturnType<typeof setTimeout> | null = null;
 
   onMount(async () => {
     try {
@@ -53,36 +57,72 @@
     }
   });
 
-  async function save(
+  async function savePreferences(
     nextTheme: "classic" | "instrument" = theme,
-    nextAlerts: boolean = aiQuotaAlerts
+    nextAlerts: boolean = aiQuotaAlerts,
+    nextAutostart: boolean = autostart
   ) {
     const previousTheme = theme;
     const previousAlerts = aiQuotaAlerts;
+    const previousAutostart = autostart;
     saveError = false;
     onThemeChange(nextTheme);
     onAlertsChange(nextAlerts);
+    autostart = nextAutostart;
     try {
       const updated = await safeInvoke<AppSettingsView>("save_settings", {
         theme: nextTheme,
-        autostart,
+        autostart: nextAutostart,
         aiQuotaAlerts: nextAlerts,
-        openrouterApiKey: apiKeyInput.trim() ? apiKeyInput.trim() : null,
+        openrouterApiKey: null,
+      });
+      if (!updated) throw new Error("save failed");
+      maskedKey = updated.openrouter_key_masked;
+      onKeyChange(updated.has_openrouter_key);
+      savedBanner = true;
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => (savedBanner = false), 1500);
+    } catch {
+      onThemeChange(previousTheme);
+      onAlertsChange(previousAlerts);
+      autostart = previousAutostart;
+      saveError = true;
+    }
+  }
+
+  async function saveKey() {
+    const value = apiKeyInput.trim();
+    if (!value) {
+      keyStatus = "error";
+      return;
+    }
+    if (savingKey) return;
+    savingKey = true;
+    keyStatus = "idle";
+    try {
+      const updated = await safeInvoke<AppSettingsView>("save_settings", {
+        theme,
+        autostart,
+        aiQuotaAlerts,
+        openrouterApiKey: value,
       });
       if (!updated) throw new Error("save failed");
       maskedKey = updated.openrouter_key_masked;
       onKeyChange(updated.has_openrouter_key);
       apiKeyInput = "";
-      savedBanner = true;
-      setTimeout(() => (savedBanner = false), 1500);
+      keyStatus = "saved";
+      if (keyTimer) clearTimeout(keyTimer);
+      keyTimer = setTimeout(() => (keyStatus = "idle"), 1800);
     } catch {
-      onThemeChange(previousTheme);
-      onAlertsChange(previousAlerts);
-      saveError = true;
+      keyStatus = "error";
+    } finally {
+      savingKey = false;
     }
   }
 
   onDestroy(() => {
+    if (bannerTimer) clearTimeout(bannerTimer);
+    if (keyTimer) clearTimeout(keyTimer);
     onFocusChange(false);
     void setFocusGuard(false);
   });
@@ -101,7 +141,9 @@
         type="button"
         class="mini-btn"
         class:lit={aiQuotaAlerts}
-        onclick={() => void save(theme, !aiQuotaAlerts)}
+        role="switch"
+        aria-checked={aiQuotaAlerts}
+        onclick={() => void savePreferences(theme, !aiQuotaAlerts)}
       >
         Alerts: {aiQuotaAlerts ? "On" : "Off"}
       </button>
@@ -109,14 +151,20 @@
         type="button"
         class="mini-btn"
         class:lit={autostart}
-        onclick={() => {
-          autostart = !autostart;
-          void save(theme, aiQuotaAlerts);
-        }}
+        role="switch"
+        aria-checked={autostart}
+        onclick={() => void savePreferences(theme, aiQuotaAlerts, !autostart)}
       >
         Autostart: {autostart ? "On" : "Off"}
       </button>
-      <button type="button" class="mini-btn" class:lit={miniMode} onclick={onToggleMini}>
+      <button
+        type="button"
+        class="mini-btn"
+        class:lit={miniMode}
+        role="switch"
+        aria-checked={miniMode}
+        onclick={onToggleMini}
+      >
         Mini: {miniMode ? "On" : "Off"}
       </button>
     </div>
@@ -128,14 +176,16 @@
       <button
         type="button"
         class:active={theme === "classic"}
-        onclick={() => save("classic")}
+        aria-pressed={theme === "classic"}
+        onclick={() => void savePreferences("classic")}
       >
         Classic
       </button>
       <button
         type="button"
         class:active={theme === "instrument"}
-        onclick={() => save("instrument")}
+        aria-pressed={theme === "instrument"}
+        onclick={() => void savePreferences("instrument")}
       >
         Instrument
       </button>
@@ -146,15 +196,17 @@
     class="setting-row"
     onsubmit={(e) => {
       e.preventDefault();
-      void save();
+      void saveKey();
     }}
   >
-    <span class="label">OpenRouter Key</span>
+    <span class="label" title="Create a key at https://openrouter.ai/keys">OpenRouter Key</span>
     <div class="key-wrap">
       <input
         type="password"
         class="key-input"
         bind:value={apiKeyInput}
+        oninput={() => (keyStatus = "idle")}
+        title="Create a key at https://openrouter.ai/keys"
         onfocus={() => {
           onFocusChange(true);
           void setFocusGuard(true);
@@ -165,9 +217,24 @@
         }}
         placeholder={maskedKey ? `Configured (${maskedKey})` : "sk-or-v1-..."}
       />
-      <button type="submit" class="save-pill">Save</button>
+      <button
+        type="submit"
+        class="save-pill"
+        class:error={keyStatus === "error"}
+        class:saved={keyStatus === "saved"}
+        disabled={!apiKeyInput.trim() || savingKey}
+      >
+        {savingKey
+          ? "Saving…"
+          : keyStatus === "saved"
+            ? "Saved"
+            : keyStatus === "error"
+              ? "Retry"
+              : "Save"}
+      </button>
     </div>
   </form>
+  <div class="key-hint">Create one at openrouter.ai/keys</div>
 </section>
 
 <style>
@@ -227,8 +294,9 @@
   }
 
   .mini-btn.lit {
-    background: var(--status-green);
-    color: #000000;
+    background: rgba(48, 209, 88, 0.16);
+    border: 1px solid rgba(48, 209, 88, 0.4);
+    color: var(--status-green);
   }
 
   .setting-row {
@@ -315,5 +383,26 @@
     font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
+  }
+
+  .save-pill:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .save-pill.error {
+    background: var(--status-red);
+  }
+
+  .save-pill.saved {
+    background: var(--status-green);
+    color: #000000;
+  }
+
+  .key-hint {
+    font-size: 11px;
+    color: var(--ink-faint);
+    text-align: right;
+    margin-top: -6px;
   }
 </style>

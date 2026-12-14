@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Icon from "./Icon.svelte";
-  import { safeInvoke } from "../core/tauri";
+  import { safeInvoke, setFocusGuard } from "../core/tauri";
 
   export interface ReminderItem {
     id: number;
@@ -16,9 +16,20 @@
     onRemindersChange: (items: ReminderItem[]) => void;
     onAskAgent: () => void;
     voiceAvailable?: boolean;
+    onFocusChange?: (focused: boolean) => void;
   }
 
-  let { reminders, onRemindersChange, onAskAgent, voiceAvailable = true }: Props = $props();
+  let {
+    reminders,
+    onRemindersChange,
+    onAskAgent,
+    voiceAvailable = true,
+    onFocusChange = () => {}
+  }: Props = $props();
+
+  let composerText = $state("");
+  let adding = $state(false);
+  let composerError = $state("");
 
   onMount(async () => {
     try {
@@ -42,6 +53,33 @@
     const diff = dueAt - Math.floor(Date.now() / 1000);
     return diff <= 1800;
   }
+
+  function handleFocus() {
+    onFocusChange(true);
+    void setFocusGuard(true);
+  }
+
+  function handleBlur() {
+    onFocusChange(false);
+    void setFocusGuard(false);
+  }
+
+  async function addReminder() {
+    const input = composerText.trim();
+    if (!input || adding) return;
+    adding = true;
+    composerError = "";
+    try {
+      const created = await safeInvoke<ReminderItem>("add_reminder", { input });
+      if (!created) throw new Error("add failed");
+      onRemindersChange([...reminders, created]);
+      composerText = "";
+    } catch {
+      composerError = "Couldn't add reminder.";
+    } finally {
+      adding = false;
+    }
+  }
 </script>
 
 <section class="reminders-panel">
@@ -57,19 +95,46 @@
     {/if}
   </div>
 
+  <form
+    class="composer"
+    onsubmit={(e) => {
+      e.preventDefault();
+      void addReminder();
+    }}
+  >
+    <input
+      type="text"
+      class="composer-input"
+      placeholder="Remind me… e.g. 20 min tea"
+      bind:value={composerText}
+      onfocus={handleFocus}
+      onblur={handleBlur}
+    />
+    <button
+      type="submit"
+      class="composer-add"
+      aria-label="Add reminder"
+      disabled={!composerText.trim() || adding}
+    >
+      Add
+    </button>
+  </form>
+
+  {#if composerError}
+    <div class="composer-error" role="status" aria-live="polite">{composerError}</div>
+  {/if}
+
   {#if reminders.length === 0}
     <div class="empty-card">
+      <span class="empty-hint">
+        {voiceAvailable
+          ? "No active reminders — type above or ask Agent."
+          : "No active reminders — type above."}
+      </span>
       {#if voiceAvailable}
-        <span class="empty-hint">No active reminders — tell Agent when to remind you</span>
         <button type="button" class="primary-cta" onclick={onAskAgent}>
           <Icon name="mic" size={12} />
           <span>Say a Reminder</span>
-        </button>
-      {:else}
-        <span class="empty-hint">No active reminders — add an OpenRouter key to dictate, or type in the Hub</span>
-        <button type="button" class="primary-cta" onclick={onAskAgent}>
-          <Icon name="settings" size={12} />
-          <span>Add key</span>
         </button>
       {/if}
     </div>
@@ -138,6 +203,60 @@
   .agent-pill:hover {
     background: rgba(10, 132, 255, 0.26);
     border-color: rgba(10, 132, 255, 0.6);
+  }
+
+  .composer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .composer-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-input-rest);
+    border-radius: 8px;
+    padding: 0 9px;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+  }
+
+  .composer-input::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .composer-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .composer-add {
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent-fill);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .composer-add:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .composer-error {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--status-red);
   }
 
   .empty-card {

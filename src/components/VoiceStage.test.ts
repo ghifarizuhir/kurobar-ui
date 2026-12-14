@@ -32,10 +32,19 @@ describe("VoiceStage first run", () => {
     expect(getByText(/OpenRouter key/)).toBeTruthy();
 
     await fireEvent.click(getByRole("button", { name: "Add key" }));
-    await fireEvent.click(getByRole("button", { name: "Type instead" }));
+    await fireEvent.click(getByRole("button", { name: "Type a note" }));
 
     expect(onAddKey).toHaveBeenCalledOnce();
     expect(onTypeInstead).toHaveBeenCalledOnce();
+  });
+
+  it("does not offer the voice CTA before settings have loaded", () => {
+    const { getByText, queryByRole } = render(VoiceStage, {
+      hasOpenrouterKey: null
+    });
+
+    expect(queryByRole("button", { name: /Hold or Click to Talk/ })).toBeNull();
+    expect(getByText(/Checking voice setup/)).toBeTruthy();
   });
 
   it("starts from a neutral prompt, not a fabricated transcript", () => {

@@ -15,7 +15,7 @@
     autoListenNonce?: number;
     onAutoListenConsumed?: () => void;
     onDataMutated?: () => void;
-    hasOpenrouterKey?: boolean;
+    hasOpenrouterKey?: boolean | null;
     onAddKey?: () => void;
     onTypeInstead?: () => void;
     /** Landing demos drive the bot directly; the app leaves these unset. */
@@ -45,9 +45,11 @@
   let lookY = $state(0);
 
   let idlePrompt = $derived(
-    hasOpenrouterKey
-      ? "Ask me to save a note or set a reminder."
-      : "Voice needs an OpenRouter key. Add one, or type in the Hub."
+    hasOpenrouterKey === null
+      ? "Checking voice setup…"
+      : hasOpenrouterKey
+        ? "Ask me to save a note or set a reminder."
+        : "Voice needs an OpenRouter key. Add one, or type a note below."
   );
 
   let unlistenVoice: (() => void) | null = null;
@@ -186,12 +188,14 @@
     <div class="copy" aria-live="polite">{demoCopy ?? (voiceError || (botState === "speaking" && replyText ? replyText : transcript || idlePrompt))}</div>
 
     <div class="action-row">
-      {#if !hasOpenrouterKey}
+      {#if hasOpenrouterKey === null}
+        <span class="checking" aria-hidden="true">Checking…</span>
+      {:else if !hasOpenrouterKey}
         <button type="button" class="voice-pill primary" onclick={onAddKey}>
           <span>Add key</span>
         </button>
         <button type="button" class="voice-pill" onclick={onTypeInstead}>
-          <span>Type instead</span>
+          <span>Type a note</span>
         </button>
       {:else if botState === "idle"}
         <button
@@ -208,7 +212,7 @@
           <span>Hold or Click to Talk</span>
         </button>
         <button type="button" class="type-link" onclick={onTypeInstead}>
-          Type instead
+          Type a note
         </button>
       {:else if botState === "listening"}
         <button
@@ -294,6 +298,11 @@
   .voice-pill.primary {
     background: var(--accent-fill);
     border-color: var(--accent-fill);
+  }
+
+  .checking {
+    font-size: 11px;
+    color: var(--ink-faint);
   }
 
   .type-link {
