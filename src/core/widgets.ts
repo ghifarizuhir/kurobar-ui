@@ -180,6 +180,10 @@ export function glanceActionForState(state: NotchState): "show" | "hold" | "drop
   return "drop";
 }
 
+export function shouldClearGlanceForState(state: NotchState): boolean {
+  return state === "expanded" || state === "task" || state === "capture" || state === "shelf";
+}
+
 export function defaultWidgetsConfig(): WidgetsConfigView {
   return {
     enabled: {

@@ -229,7 +229,7 @@ describe("WidgetsPanel", () => {
       cards: [prayer, weather],
       onManage: vi.fn()
     });
-    const section = container.querySelector("section.widgets-panel") as HTMLElement;
+    const section = container.querySelector(".widgets-panel") as HTMLElement;
     expect(section).toBeTruthy();
     expect(getByText("Maghrib 18:02")).toBeTruthy();
 
@@ -248,11 +248,36 @@ describe("WidgetsPanel", () => {
       cards: [prayer, weather],
       onManage: vi.fn()
     });
-    const section = container.querySelector("section.widgets-panel") as HTMLElement;
+    const section = container.querySelector(".widgets-panel") as HTMLElement;
     await fireEvent.keyDown(section, { key: "ArrowRight" });
     expect(getByText("Partly cloudy")).toBeTruthy();
 
     await rerender({ cards: [prayer], onManage: vi.fn() });
     expect(getByText("Maghrib 18:02")).toBeTruthy();
+  });
+
+  it("makes the panel focusable so arrow keys work with one card", async () => {
+    const { container, getByText } = render(WidgetsPanel, {
+      cards: [prayer],
+      onManage: vi.fn()
+    });
+    const section = container.querySelector(".widgets-panel") as HTMLElement;
+    expect(section.getAttribute("tabindex")).toBe("0");
+    section.focus();
+    expect(document.activeElement).toBe(section);
+    await fireEvent.keyDown(section, { key: "ArrowRight" });
+    expect(getByText("Maghrib 18:02")).toBeTruthy();
+  });
+
+  it("moves focus to the panel before arrow navigation with two cards", async () => {
+    const { container, getByText } = render(WidgetsPanel, {
+      cards: [prayer, weather],
+      onManage: vi.fn()
+    });
+    const section = container.querySelector(".widgets-panel") as HTMLElement;
+    section.focus();
+    expect(document.activeElement).toBe(section);
+    await fireEvent.keyDown(section, { key: "ArrowRight" });
+    expect(getByText("Partly cloudy")).toBeTruthy();
   });
 });

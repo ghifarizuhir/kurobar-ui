@@ -45,8 +45,13 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="widgets-panel" aria-label="Widgets" onkeydown={handleKey}>
+<div
+  class="widgets-panel"
+  aria-label="Widgets"
+  role="tablist"
+  tabindex="0"
+  onkeydown={handleKey}
+>
   {#if !activeCard}
     <div class="empty-state">
       <span class="empty-title">No widgets enabled</span>
@@ -204,7 +209,7 @@
       </div>
     {/if}
   {/if}
-</section>
+</div>
 
 <style>
   .widgets-panel {

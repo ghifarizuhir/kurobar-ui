@@ -92,6 +92,7 @@ export {
   defaultWidgetsConfig,
   formatTemperature,
   glanceActionForState,
+  shouldClearGlanceForState,
   widgetLabel,
   type AiUsageWidgetData,
   type EnabledWidgets,

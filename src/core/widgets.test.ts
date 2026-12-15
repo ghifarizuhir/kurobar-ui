@@ -6,6 +6,7 @@ import {
   defaultWidgetsConfig,
   formatTemperature,
   glanceActionForState,
+  shouldClearGlanceForState,
   widgetLabel
 } from "./widgets";
 
@@ -44,6 +45,15 @@ describe("widget helpers", () => {
       expect(glanceActionForState(state)).toBe("drop");
     }
     expect(PENDING_GLANCE_TTL_MS).toBe(60_000);
+  });
+
+  it("clears pending glances when entering busy states", () => {
+    for (const state of ["expanded", "task", "capture", "shelf"] as const) {
+      expect(shouldClearGlanceForState(state)).toBe(true);
+    }
+    for (const state of ["idle", "media", "mini", "peek", "volume"] as const) {
+      expect(shouldClearGlanceForState(state)).toBe(false);
+    }
   });
 
   it("provides the default widget configuration", () => {
