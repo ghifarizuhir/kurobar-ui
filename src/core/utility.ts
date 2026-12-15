@@ -10,7 +10,7 @@ export function canStartCapture(state: NotchState, inputFocused: boolean): boole
 }
 
 export function canAcceptDrop(state: NotchState): boolean {
-  return state === "idle" || state === "media" || state === "shelf";
+  return state === "mini" || state === "idle" || state === "media" || state === "shelf" || state === "expanded";
 }
 
 export function shouldQueueDue(state: NotchState, inputFocused: boolean): boolean {

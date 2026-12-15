@@ -24,11 +24,11 @@ describe("utility state guards", () => {
     expect(canStartCapture("idle", true)).toBe(false);
   });
 
-  it("accepts drops only from idle, media, or shelf", () => {
-    expect(canAcceptDrop("idle")).toBe(true);
-    expect(canAcceptDrop("media")).toBe(true);
-    expect(canAcceptDrop("shelf")).toBe(true);
-    for (const state of ["mini", "task", "capture", "expanded"] as const) {
+  it("accepts drops from mini, idle, media, shelf, and expanded", () => {
+    for (const state of ["mini", "idle", "media", "shelf", "expanded"] as const) {
+      expect(canAcceptDrop(state)).toBe(true);
+    }
+    for (const state of ["task", "capture"] as const) {
       expect(canAcceptDrop(state)).toBe(false);
     }
   });
