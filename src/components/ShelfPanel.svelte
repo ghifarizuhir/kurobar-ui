@@ -12,7 +12,7 @@
     onExport: (uuid: string) => void;
     onRemove: (uuid: string) => void;
     onClear: () => void;
-    onClose: () => void;
+    onClose?: () => void;
   }
 
   let {
@@ -37,7 +37,7 @@
   }
 </script>
 
-<section class="shelf-panel" aria-label="Shelf">
+<section class="shelf-panel" class:embedded={!onClose} aria-label="Shelf">
   <header class="head">
     <span class="title">Shelf · {itemLabel}</span>
     <div class="head-actions">
@@ -54,15 +54,17 @@
           Clear shelf
         </button>
       {/if}
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Close shelf"
-        disabled={busy}
-        onclick={onClose}
-      >
-        <Icon name="close" size={13} />
-      </button>
+      {#if onClose}
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Close shelf"
+          disabled={busy}
+          onclick={onClose}
+        >
+          <Icon name="close" size={13} />
+        </button>
+      {/if}
     </div>
   </header>
 
@@ -131,6 +133,10 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .shelf-panel.embedded {
+    padding: 6px 0 0;
   }
 
   .head {

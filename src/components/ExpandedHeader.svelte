@@ -4,7 +4,8 @@
   export type ActiveTool =
     | "home"
     | "media"
-    | "widgets";
+    | "widgets"
+    | "shelf";
 
   interface Props {
     clock: string;
@@ -48,6 +49,10 @@
   let focusIndex = $state(0);
 
   $effect(() => {
+    if (activeTool === "shelf") {
+      focusIndex = primary.length;
+      return;
+    }
     const index = primary.findIndex((tool) => tool.id === activeTool);
     focusIndex = index >= 0 ? index : 0;
   });
@@ -115,11 +120,16 @@
     <button
       type="button"
       class="icon-btn"
+      class:active={activeTool === "shelf"}
       aria-label={shelfLabel}
+      aria-pressed={activeTool === "shelf"}
       data-label="Shelf"
       tabindex={focusIndex === primary.length ? 0 : -1}
       onfocus={() => (focusIndex = primary.length)}
-      onclick={() => onOpenShelf?.()}
+      onclick={() => {
+        pick("shelf");
+        onOpenShelf?.();
+      }}
     >
       <Icon name="shelf" size={15} />
       {#if shelfCount > 0}

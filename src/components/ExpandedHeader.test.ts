@@ -46,25 +46,28 @@ describe("ExpandedHeader", () => {
   });
 
   it("uses the fifth toolbar slot as the Hub button and routes Shelf with badge", async () => {
+    const onSelectTool = vi.fn();
     const onOpenShelf = vi.fn();
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "home",
+      activeTool: "shelf",
       shelfCount: 3,
       onOpenShelf,
-      onSelectTool: vi.fn()
+      onSelectTool
     });
 
     const widgets = getByRole("button", { name: "Widgets" });
     const shelf = getByRole("button", { name: "Open shelf, 3 items" });
     expect(widgets.getAttribute("tabindex")).toBe("-1");
-    expect(shelf.getAttribute("tabindex")).toBe("-1");
+    expect(shelf.getAttribute("tabindex")).toBe("0");
+    expect(shelf.getAttribute("aria-pressed")).toBe("true");
     expect(shelf.textContent).toContain("3");
     expect(getByRole("button", { name: "Open Hub" }).getAttribute("tabindex")).toBe("-1");
-    expect(getByRole("button", { name: "Agent" }).getAttribute("tabindex")).toBe("0");
+    expect(getByRole("button", { name: "Agent" }).getAttribute("tabindex")).toBe("-1");
 
     await fireEvent.click(shelf);
+    expect(onSelectTool).toHaveBeenCalledWith("shelf");
     expect(onOpenShelf).toHaveBeenCalledOnce();
   });
 
