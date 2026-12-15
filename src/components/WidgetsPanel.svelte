@@ -5,10 +5,11 @@
     dayOffsetLabel,
     formatTemperature,
     widgetLabel,
+    type PrayerTime,
     type WidgetCard,
     type WidgetId
   } from "../core/widgets";
-  import Icon, { type IconName } from "./Icon.svelte";
+  import Icon from "./Icon.svelte";
 
   interface Props {
     cards: WidgetCard[];
@@ -31,6 +32,11 @@
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
+  function step(delta: number) {
+    if (cards.length <= 1) return;
+    index = (currentIndex + delta + cards.length) % cards.length;
+  }
+
   function move(delta: number) {
     index = clampWidgetIndex(currentIndex + delta, cards.length);
   }
@@ -49,20 +55,51 @@
     return Math.min(100, Math.max(0, value));
   }
 
-  function thresholdColor(pct: number): string {
-    if (pct >= 70) return "var(--ring-critical)";
-    if (pct >= 50) return "var(--ring-watch)";
-    return "var(--ring-ample)";
+  function barColor(pct: number): string {
+    if (pct >= 75) return "#fb7185";
+    if (pct >= 50) return "#fbbf24";
+    return "#34d399";
   }
 
-  function providerIcon(tool: { id: string; name: string }): IconName {
-    const key = `${tool.id} ${tool.name}`.toLowerCase();
-    if (key.includes("claude") || key.includes("anthropic")) return "ai-claude";
-    if (key.includes("codex") || key.includes("openai") || key.includes("gpt")) return "ai-openai";
-    if (key.includes("gemini") || key.includes("agy") || key.includes("google")) return "ai-gemini";
-    if (key.includes("openrouter")) return "ai-openrouter";
-    if (key.includes("cursor")) return "ai-cursor";
-    return "sparkles-ai";
+  function formatCountdown(inMinutes: number): string {
+    const minsTotal = Math.max(0, Math.round(inMinutes));
+    const hrs = Math.floor(minsTotal / 60);
+    const mins = minsTotal % 60;
+    return `${hrs}:${String(mins).padStart(2, "0")}:00`;
+  }
+
+  function parseMinutes(hhmm: string): number | null {
+    const [h, m] = hhmm.split(":").map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+    return h * 60 + m;
+  }
+
+  function prayerProgress(times: PrayerTime[], nextName: string, inMinutes: number): number {
+    const nextIdx = times.findIndex((t) => t.name === nextName);
+    let interval = 360;
+    if (nextIdx >= 0 && times.length > 1) {
+      const prevIdx = (nextIdx - 1 + times.length) % times.length;
+      const prevM = parseMinutes(times[prevIdx].time);
+      const nextM = parseMinutes(times[nextIdx].time);
+      if (prevM !== null && nextM !== null) {
+        const diff = (nextM - prevM + 1440) % 1440;
+        if (diff > 0) interval = diff;
+      }
+    }
+    const elapsed = Math.max(0, interval - Math.max(0, inMinutes));
+    return Math.min(100, Math.max(6, Math.round((elapsed / interval) * 100)));
+  }
+
+  function prayerChipState(
+    times: PrayerTime[],
+    chipIndex: number,
+    nextName: string
+  ): "done" | "next" | "upcoming" {
+    const nextIdx = times.findIndex((t) => t.name === nextName);
+    if (nextIdx < 0) return "upcoming";
+    if (chipIndex < nextIdx) return "done";
+    if (chipIndex === nextIdx) return "next";
+    return "upcoming";
   }
 </script>
 
@@ -76,178 +113,224 @@
   {#if !activeCard}
     <div class="empty-state">
       <span class="empty-title">No widgets enabled</span>
-      <span class="empty-sub">Choose widgets to show here from Hub settings.</span>
+      <span class="empty-sub">Pick which widgets appear here in Hub settings.</span>
       <button type="button" class="manage-btn" onclick={onManage}>Manage widgets</button>
     </div>
   {:else}
-    <div class="widget-stage">
-      {#if activeCard.id === "prayer"}
-        {#if activeCard.available && activeCard.next}
-          {@const ringR = 46}
-          {@const ringC = 2 * Math.PI * ringR}
-          {@const progress = Math.max(0.08, Math.min(1, 1 - activeCard.next.in_minutes / 360))}
-          <div class="prayer-layout">
-            <div class="prayer-ring">
-              <svg class="ring-svg" viewBox="0 0 102 102" aria-hidden="true">
-                <circle cx="51" cy="51" r={ringR} class="ring-track" />
-                <circle
-                  cx="51"
-                  cy="51"
-                  r={ringR}
-                  class="ring-arc"
-                  stroke-dasharray={ringC}
-                  stroke-dashoffset={ringC * (1 - progress)}
-                />
-              </svg>
-              <div class="ring-center">
-                <span class="next-label">NEXT PRAYER</span>
-                <span class="next-name">{activeCard.next.name}</span>
-                <span class="next-in tnum">in {activeCard.next.in_minutes}m</span>
-                <span class="next-time tnum">{activeCard.next.time}</span>
-              </div>
-            </div>
+    <div class="main-row">
+      {#if cards.length > 1}
+        <button
+          type="button"
+          class="nav-btn"
+          aria-label="Previous widget"
+          onclick={() => step(-1)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+      {/if}
 
-            <div class="prayer-schedule">
-              <div class="schedule-head">
-                <span class="schedule-meta">
+      <div class="widget-stage">
+        {#if activeCard.id !== "prayer"}
+          <div class="view-title">{widgetLabel(activeCard.id)}</div>
+        {/if}
+
+        {#if activeCard.id === "prayer"}
+          {#if activeCard.available && activeCard.next}
+            {@const progress = prayerProgress(
+              activeCard.times,
+              activeCard.next.name,
+              activeCard.next.in_minutes
+            )}
+            <div class="prayer-view">
+              <div class="prayer-head">
+                <span class="prayer-next">
+                  Next prayer · <b>{activeCard.next.name}</b>
+                </span>
+                <span class="prayer-meta">
                   {[activeCard.date_label, activeCard.location_label].filter(Boolean).join(" · ")}
                 </span>
-                <span class="schedule-col">Adhan</span>
               </div>
-              <div class="schedule-rows">
-                {#each activeCard.times as time (time.name)}
-                  <div class="schedule-row" class:active={time.name === activeCard.next.name}>
-                    <span class="prayer-row-name">{time.name}</span>
-                    <span class="prayer-row-time tnum">{time.time}</span>
+
+              <div class="prayer-hero">
+                <span class="prayer-cd tnum">{formatCountdown(activeCard.next.in_minutes)}</span>
+                <div class="prayer-at">
+                  <span class="prayer-at-time tnum">{activeCard.next.time}</span>
+                  <span class="prayer-at-label">Adhan</span>
+                </div>
+              </div>
+
+              <div
+                class="prayer-pg"
+                role="progressbar"
+                aria-label="Time elapsed toward next prayer"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div class="prayer-pg-fill" style:width={`${progress}%`}></div>
+              </div>
+
+              <div class="prayer-chips">
+                {#each activeCard.times as time, chipIdx (time.name)}
+                  {@const state = prayerChipState(activeCard.times, chipIdx, activeCard.next.name)}
+                  <div
+                    class="prayer-chip"
+                    class:done={state === "done"}
+                    class:nx={state === "next"}
+                  >
+                    <span class="chip-name">{time.name}{state === "done" ? " ✓" : ""}</span>
+                    <span class="chip-time tnum">{time.time}</span>
                   </div>
                 {/each}
               </div>
             </div>
-          </div>
-        {:else if !activeCard.location_label}
-          <div class="message">Set location in Hub</div>
-        {:else}
-          <div class="message">Prayer times unavailable here</div>
-        {/if}
-      {:else if activeCard.id === "weather"}
-        {#if activeCard.available && activeCard.bucket}
-          <div class="weather-main">
-            <span class="weather-icon">
-              <Icon name={activeCard.icon ?? "cloud"} size={26} />
-            </span>
-            <span class="temp tnum">
-              {activeCard.temperature_c !== null ? formatTemperature(activeCard.temperature_c) : "--"}
-            </span>
-            <div class="weather-text">
-              <span class="title">{bucketLabel(activeCard.bucket)}</span>
-              {#if activeCard.high_c !== null && activeCard.low_c !== null}
-                <span class="sub tnum">
-                  H:{formatTemperature(activeCard.high_c)} L:{formatTemperature(activeCard.low_c)}
+          {:else if !activeCard.location_label}
+            <div class="message">Set location in Hub</div>
+          {:else}
+            <div class="message">Prayer times unavailable here</div>
+          {/if}
+        {:else if activeCard.id === "weather"}
+          {#if activeCard.available && activeCard.bucket}
+            <div class="weather-main">
+              <span class="temp tnum">
+                {activeCard.temperature_c !== null ? formatTemperature(activeCard.temperature_c) : "--"}
+              </span>
+              <span class="weather-icon">
+                <Icon name={activeCard.icon ?? "cloud"} size={32} />
+              </span>
+              <div class="weather-text">
+                <span class="wx-title">{bucketLabel(activeCard.bucket)}</span>
+                {#if activeCard.high_c !== null && activeCard.low_c !== null}
+                  <span class="wx-sub tnum">
+                    High {formatTemperature(activeCard.high_c)} · Low {formatTemperature(activeCard.low_c)}
+                  </span>
+                {/if}
+              </div>
+            </div>
+            <div class="meta-row">
+              {#if activeCard.precip_chance !== null}
+                <span class="tnum">Rain {activeCard.precip_chance}%</span>
+              {/if}
+              {#if activeCard.location_label}
+                <span>{activeCard.location_label}</span>
+              {/if}
+              {#if activeCard.stale}
+                <span class="warn">
+                  Updated {activeCard.updated_at !== null ? relativeAge(activeCard.updated_at) : "stale"}
                 </span>
               {/if}
             </div>
-          </div>
-          <div class="meta-row">
-            {#if activeCard.precip_chance !== null}
-              <span class="tnum">Rain {activeCard.precip_chance}%</span>
-            {/if}
-            {#if activeCard.location_label}
-              <span>{activeCard.location_label}</span>
-            {/if}
-            {#if activeCard.stale}
-              <span class="warn">
-                Updated {activeCard.updated_at !== null ? relativeAge(activeCard.updated_at) : "stale"}
+          {:else if !activeCard.location_label}
+            <div class="message">Set location in Hub</div>
+          {:else}
+            <div class="message">{activeCard.error ?? "Weather unavailable"}</div>
+          {/if}
+        {:else if activeCard.id === "hijri"}
+          <div class="hijri">
+            <span class="hijri-day tnum">{activeCard.day}</span>
+            <div class="hijri-text">
+              <span class="hijri-title">
+                <span>{activeCard.month}</span>
+                <span class="tnum">{activeCard.year}</span>
               </span>
-            {/if}
+              <span class="hijri-sub">{activeCard.weekday}</span>
+            </div>
           </div>
-        {:else if !activeCard.location_label}
-          <div class="message">Set location in Hub</div>
-        {:else}
-          <div class="message">{activeCard.error ?? "Weather unavailable"}</div>
-        {/if}
-      {:else if activeCard.id === "hijri"}
-        <div class="hijri">
-          <span class="hijri-day tnum">{activeCard.day}</span>
-          <div class="hijri-text">
-            <span class="title">
-              <span>{activeCard.month}</span>
-              <span class="tnum">{activeCard.year}</span>
-            </span>
-            <span class="sub">{activeCard.weekday}</span>
-          </div>
-        </div>
-      {:else if activeCard.id === "world_clock"}
-        {#if activeCard.clocks.length === 0}
-          <div class="message">Add a city in Hub</div>
-        {:else}
-          <div class="clock-list">
-            {#each activeCard.clocks as clock (clock.label)}
-              <div class="clock-row">
-                <span class="clock-label">{clock.label}</span>
-                <span class="clock-time tnum">{clock.time}</span>
-                {#if dayOffsetLabel(clock.day_offset)}
-                  <span class="offset tnum">{dayOffsetLabel(clock.day_offset)}</span>
-                {/if}
-              </div>
-            {/each}
-          </div>
-        {/if}
-      {:else if activeCard.id === "ai_usage"}
-        {#if activeCard.tools.length === 0}
-          <div class="message">No AI quotas or active sessions found.</div>
-        {:else}
-          <div class="ai-list">
-            {#each activeCard.tools as tool (tool.id)}
-              <div
-                class="ai-row"
-                class:critical={tool.used_percent >= 70}
-                class:working={tool.working && tool.used_percent < 70}
-              >
-                <div class="ai-left">
-                  <span class="ai-icon">
-                    <Icon name={providerIcon(tool)} size={15} />
-                  </span>
+        {:else if activeCard.id === "world_clock"}
+          {#if activeCard.clocks.length === 0}
+            <div class="message">Add a city in Hub</div>
+          {:else}
+            <div class="clock-list">
+              {#each activeCard.clocks as clock (clock.label)}
+                <div class="clock-row">
+                  <div class="clock-left">
+                    <span class="clock-label">{clock.label}</span>
+                    {#if dayOffsetLabel(clock.day_offset)}
+                      <span class="offset tnum">{dayOffsetLabel(clock.day_offset)}</span>
+                    {/if}
+                  </div>
+                  <span class="clock-time tnum">{clock.time}</span>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        {:else if activeCard.id === "ai_usage"}
+          {#if activeCard.tools.length === 0}
+            <div class="message">No AI quotas or active sessions found.</div>
+          {:else}
+            <div class="ai-list">
+              {#each activeCard.tools as tool (tool.id)}
+                <div class="ai-row">
                   <span class="ai-name">{tool.name}</span>
-                  {#if tool.working}
-                    <span class="live-dot" title="Live session" aria-label="Live"></span>
-                  {/if}
-                </div>
-                <div class="ai-bar-track" aria-hidden="true">
                   <div
-                    class="ai-bar-fill"
-                    style:width={`${clampPercent(tool.used_percent)}%`}
-                    style:background={thresholdColor(tool.used_percent)}
-                  ></div>
+                    class="ai-bar-track"
+                    role="progressbar"
+                    aria-label={tool.name}
+                    aria-valuenow={tool.used_percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      class="ai-bar-fill"
+                      style:width={`${clampPercent(tool.used_percent)}%`}
+                      style:background={barColor(tool.used_percent)}
+                    ></div>
+                  </div>
+                  <div class="ai-val tnum">
+                    <span class="ai-pct">{tool.used_percent}%</span>
+                    <span class="ai-meta">{tool.reset_label}</span>
+                  </div>
                 </div>
-                <span class="ai-quota tnum" style:color={thresholdColor(tool.used_percent)}>
-                  {tool.used_percent}% · {tool.reset_label}
+              {/each}
+            </div>
+          {/if}
+        {:else if activeCard.id === "system"}
+          <div class="meters">
+            <div class="meter">
+              <div class="meter-head">
+                <span class="label">CPU</span>
+                <span class="sys-val tnum">{activeCard.cpu_percent}%</span>
+              </div>
+              <div class="track">
+                <div
+                  class="fill"
+                  style:width={`${clampPercent(activeCard.cpu_percent)}%`}
+                  style:background={barColor(activeCard.cpu_percent)}
+                ></div>
+              </div>
+            </div>
+            <div class="meter">
+              <div class="meter-head">
+                <span class="label">Memory</span>
+                <span class="sys-val tnum">
+                  {(activeCard.memory_used_mb / 1024).toFixed(1)} of {(activeCard.memory_total_mb / 1024).toFixed(0)} GB · {activeCard.memory_percent}%
                 </span>
               </div>
-            {/each}
+              <div class="track">
+                <div
+                  class="fill"
+                  style:width={`${clampPercent(activeCard.memory_percent)}%`}
+                  style:background={barColor(activeCard.memory_percent)}
+                ></div>
+              </div>
+            </div>
           </div>
         {/if}
-      {:else if activeCard.id === "system"}
-        <div class="meters">
-          <div class="meter">
-            <div class="meter-head">
-              <span class="label">CPU {activeCard.cpu_percent}%</span>
-            </div>
-            <div class="track">
-              <div class="fill" style:width={`${clampPercent(activeCard.cpu_percent)}%`}></div>
-            </div>
-          </div>
-          <div class="meter">
-            <div class="meter-head">
-              <span class="label">RAM {activeCard.memory_percent}%</span>
-              <span class="sub tnum">
-                {(activeCard.memory_used_mb / 1024).toFixed(1)} / {(activeCard.memory_total_mb / 1024).toFixed(1)} GB
-              </span>
-            </div>
-            <div class="track">
-              <div class="fill" style:width={`${clampPercent(activeCard.memory_percent)}%`}></div>
-            </div>
-          </div>
-        </div>
+      </div>
+
+      {#if cards.length > 1}
+        <button
+          type="button"
+          class="nav-btn"
+          aria-label="Next widget"
+          onclick={() => step(1)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       {/if}
     </div>
 
@@ -261,7 +344,9 @@
             aria-label={`Show ${widgetLabel(card.id)}`}
             aria-pressed={i === currentIndex}
             onclick={() => (index = i)}
-          ></button>
+          >
+            <span></span>
+          </button>
         {/each}
       </div>
     {/if}
@@ -274,168 +359,216 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
     overflow: hidden;
     outline: none;
+    color: #f5f5f7;
+  }
+
+  .main-row {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 24px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #a8a8b3;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .nav-btn:hover {
+    color: #f5f5f7;
+    background: #1c1c20;
+  }
+
+  .nav-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .widget-stage {
     flex: 1;
-    min-height: 0;
-    padding: 4px 6px;
-    border-radius: 14px;
-    background: transparent;
-    border: 0;
+    min-width: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
     overflow: hidden;
   }
 
-  .prayer-layout {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .prayer-ring {
-    position: relative;
-    width: 102px;
-    height: 102px;
+  .view-title {
+    font-size: 12px;
+    line-height: 1.2;
+    color: #a8a8b3;
     flex-shrink: 0;
-    display: grid;
-    place-items: center;
   }
 
-  .ring-svg {
-    position: absolute;
-    inset: 0;
+  /* Prayer */
+  .prayer-view {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
   }
 
-  .ring-track {
-    fill: none;
-    stroke: rgba(52, 211, 153, 0.2);
-    stroke-width: 3.5;
-  }
-
-  .ring-arc {
-    fill: none;
-    stroke: #34d399;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-  }
-
-  .ring-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    text-align: center;
-  }
-
-  .next-label {
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #6ee7b7;
-  }
-
-  .next-name {
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--ink-primary);
-  }
-
-  .next-in {
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--ink-primary);
-  }
-
-  .next-time {
-    font-size: 11px;
-    font-weight: 600;
-    color: #d1fae5;
-  }
-
-  .prayer-schedule {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .schedule-head {
+  .prayer-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 8px;
-    font-size: 10px;
-    color: #a7f3d0;
+    gap: 8px;
+    font-size: 12px;
+    color: #a8a8b3;
   }
 
-  .schedule-meta {
+  .prayer-next b {
+    color: #34d399;
+    font-weight: 600;
+  }
+
+  .prayer-meta {
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .schedule-col {
-    flex-shrink: 0;
+  .prayer-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
   }
 
-  .schedule-rows {
+  .prayer-cd {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #34d399;
+  }
+
+  .prayer-at {
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 1px;
   }
 
-  .schedule-row {
-    height: 17px;
-    padding: 0 8px;
-    border-radius: 5px;
+  .prayer-at-time {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    color: #f5f5f7;
+  }
+
+  .prayer-at-label {
+    font-size: 12px;
+    color: #a8a8b3;
+  }
+
+  .prayer-pg {
+    height: 6px;
+    border-radius: 3px;
+    background: #2c2c31;
+    overflow: hidden;
+  }
+
+  .prayer-pg-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: #34d399;
+  }
+
+  .prayer-chips {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .prayer-chip {
+    background: #18181b;
+    border-radius: 10px;
+    padding: 4px 8px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .prayer-chip.done {
+    opacity: 0.65;
+  }
+
+  .prayer-chip.done .chip-name {
+    color: #34d399;
+  }
+
+  .prayer-chip.nx {
+    background: #12382c;
+    box-shadow: inset 0 0 0 1.5px #34d399;
+  }
+
+  .prayer-chip.nx .chip-name {
+    color: #a7f3d0;
+  }
+
+  .chip-name {
     font-size: 11px;
-    color: var(--ink-dim);
+    color: #a8a8b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .schedule-row.active {
-    background: rgba(24, 58, 44, 0.85);
-    color: var(--ink-primary);
+  .chip-time {
+    font-size: 14px;
     font-weight: 600;
+    color: #f5f5f7;
   }
 
-  .schedule-row.active .prayer-row-time {
-    color: #4ade80;
-  }
-
-  .prayer-row-time {
-    font-weight: 600;
-    color: var(--ink-primary);
-  }
-
-  .meta-row,
-  .meter-head {
+  /* Weather */
+  .weather-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
   }
 
-  .title {
-    color: var(--ink-primary);
-    font-size: 13px;
+  .temp {
+    color: #f5f5f7;
+    font-size: 46px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .weather-icon {
+    color: #fbbf24;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .weather-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .wx-title {
+    color: #f5f5f7;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.25;
     white-space: nowrap;
@@ -443,19 +576,17 @@
     text-overflow: ellipsis;
   }
 
-  .sub,
-  .meta-row,
-  .ai-name,
-  .clock-label,
-  .empty-sub {
-    color: var(--ink-dim);
-    font-size: 11px;
+  .wx-sub,
+  .meta-row {
+    color: #a8a8b3;
+    font-size: 12px;
     line-height: 1.3;
   }
 
   .meta-row {
-    justify-content: space-between;
-    gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
     min-width: 0;
   }
 
@@ -469,247 +600,239 @@
     color: var(--status-amber);
   }
 
-  .tnum {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .message,
-  .empty-title {
-    color: var(--ink-primary);
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
-  }
-
-  .message {
-    color: var(--ink-dim);
-    font-weight: 500;
-  }
-
-  .weather-main {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .weather-icon {
-    color: var(--ink-primary);
-    display: inline-flex;
-  }
-
-  .temp {
-    color: var(--ink-primary);
-    font-size: 28px;
-    font-weight: 300;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-
-  .weather-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
+  /* Hijri */
   .hijri {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 18px;
   }
 
   .hijri-day {
-    color: var(--ink-primary);
-    font-size: 34px;
-    font-weight: 300;
+    color: #f5f5f7;
+    font-size: 54px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     line-height: 1;
   }
 
   .hijri-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
-  .hijri-text .title {
+  .hijri-title {
+    color: #f5f5f7;
+    font-size: 18px;
+    font-weight: 600;
     display: flex;
     gap: 5px;
   }
 
+  .hijri-sub {
+    color: #a8a8b3;
+    font-size: 13px;
+  }
+
+  /* World clock */
   .clock-list,
   .ai-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     overflow: hidden;
   }
 
-  .clock-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    min-width: 0;
-  }
-
+  .clock-row,
   .ai-row {
-    width: 100%;
-    min-height: 32px;
-    background: var(--surface-card);
+    height: 30px;
+    background: #18181b;
     border-radius: 10px;
-    padding: 5px 10px;
+    padding: 0 12px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
+    min-width: 0;
   }
 
-  .ai-row.working {
-    border: 1px solid rgba(0, 255, 136, 0.33);
+  .clock-row {
+    justify-content: space-between;
   }
 
-  .ai-row.critical {
-    background: rgba(255, 63, 0, 0.12);
-    border: 1px solid rgba(255, 63, 0, 0.4);
-  }
-
-  .ai-left {
-    width: 132px;
-    flex-shrink: 0;
+  .clock-left {
     display: flex;
-    align-items: center;
-    gap: 7px;
+    align-items: baseline;
+    gap: 8px;
     min-width: 0;
   }
 
-  .ai-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink-dim);
-    flex-shrink: 0;
-  }
-
-  .clock-label,
-  .ai-name {
-    color: var(--ink-primary);
-    font-size: 12px;
+  .clock-label {
+    color: #f5f5f7;
+    font-size: 14px;
     font-weight: 600;
-    flex: 1;
-    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .live-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--ring-ample);
+  .offset {
+    color: #a8a8b3;
+    font-size: 12px;
+  }
+
+  .clock-time {
+    color: #f5f5f7;
+    font-size: 16px;
+    font-weight: 600;
     flex-shrink: 0;
+  }
+
+  /* AI usage */
+  .ai-name {
+    width: 96px;
+    color: #f5f5f7;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ai-bar-track {
     flex: 1;
     min-width: 60px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--surface-card-strong);
+    height: 8px;
+    border-radius: 4px;
+    background: #2c2c31;
     overflow: hidden;
   }
 
   .ai-bar-fill {
     height: 100%;
-    border-radius: 3px;
+    border-radius: 4px;
     transition: width 200ms ease;
   }
 
-  .ai-quota {
-    min-width: 90px;
-    text-align: right;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    white-space: nowrap;
+  .ai-val {
+    width: 96px;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
     flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
   }
 
-  .clock-time {
-    color: var(--ink-primary);
-    font-weight: 600;
+  .ai-pct {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f5f5f7;
   }
 
-  .offset {
-    color: var(--accent);
-    font-size: 11px;
-    font-weight: 600;
+  .ai-meta {
+    font-size: 12px;
+    color: #a8a8b3;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  /* System */
   .meters {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .meter {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
 
   .meter-head {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 8px;
   }
 
   .label {
-    color: var(--ink-primary);
-    font-size: 12px;
+    color: #f5f5f7;
+    font-size: 14px;
     font-weight: 600;
   }
 
+  .sys-val {
+    color: #a8a8b3;
+    font-size: 13px;
+  }
+
   .track {
-    height: 5px;
-    border-radius: 999px;
-    background: var(--surface-card-strong);
+    height: 10px;
+    border-radius: 5px;
+    background: #2c2c31;
     overflow: hidden;
   }
 
   .fill {
     height: 100%;
-    border-radius: inherit;
-    background: var(--accent);
+    border-radius: 5px;
   }
 
+  /* Pager */
   .dots {
-    height: 10px;
+    height: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
   }
 
   .dot {
-    width: 5px;
-    height: 5px;
+    width: 18px;
+    height: 14px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
-    background: var(--ink-faint);
+    border-radius: 8px;
+    background: transparent;
+    display: grid;
+    place-items: center;
     cursor: pointer;
-    transition: width 120ms ease, background-color 120ms ease;
   }
 
-  .dot.active {
-    width: 14px;
-    background: var(--accent);
+  .dot span {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: #52525b;
+    transition: width 150ms ease, background-color 150ms ease;
   }
 
-  .dot:focus-visible,
-  .manage-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .dot.active span {
+    width: 18px;
+    background: #34d399;
+  }
+
+  /* Empty + messages */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .message,
+  .empty-title {
+    color: #f5f5f7;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .message {
+    color: #a8a8b3;
+    font-size: 13px;
+    font-weight: 500;
   }
 
   .empty-state {
@@ -718,26 +841,40 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 8px 12px;
-    border-radius: 14px;
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    border: 1px dashed #3a3a42;
+    text-align: center;
+  }
+
+  .empty-sub {
+    color: #a8a8b3;
+    font-size: 13px;
+    line-height: 1.3;
   }
 
   .manage-btn {
-    margin-top: 2px;
-    padding: 5px 10px;
-    border: 1px solid var(--hairline);
-    border-radius: 8px;
-    background: var(--surface-card-strong);
-    color: var(--ink-primary);
-    font-size: 11px;
+    margin-top: 4px;
+    height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #f5f5f7;
+    color: #000000;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
   }
 
   .manage-btn:hover {
-    background: var(--surface-hover);
+    opacity: 0.9;
+  }
+
+  .dot:focus-visible,
+  .nav-btn:focus-visible,
+  .manage-btn:focus-visible {
+    outline: 2px solid #f5f5f7;
+    outline-offset: 2px;
   }
 </style>

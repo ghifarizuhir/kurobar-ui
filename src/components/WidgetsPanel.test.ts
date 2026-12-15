@@ -51,13 +51,16 @@ describe("WidgetsPanel", () => {
       cards: [prayer],
       onManage: vi.fn()
     });
-    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getByText(/Next prayer/)).toBeTruthy();
     expect(getAllByText("Maghrib").length).toBeGreaterThanOrEqual(1);
     expect(getAllByText("18:02").length).toBeGreaterThanOrEqual(1);
-    expect(getByText("in 20m")).toBeTruthy();
+    expect(getByText("0:20:00")).toBeTruthy();
+    expect(getByText("Adhan")).toBeTruthy();
+    expect(getByText("Fajr ✓")).toBeTruthy();
     expect(getByText("04:08")).toBeTruthy();
     expect(getByText("19:18")).toBeTruthy();
     expect(getByText(/Jakarta/)).toBeTruthy();
+    expect(queryByText("1 of 1")).toBeNull();
 
     cleanup();
     const setup = render(WidgetsPanel, {
@@ -82,7 +85,7 @@ describe("WidgetsPanel", () => {
     const { getByText } = render(WidgetsPanel, { cards: [weather], ...baseProps });
     expect(getByText("28°")).toBeTruthy();
     expect(getByText("Partly cloudy")).toBeTruthy();
-    expect(getByText("H:31° L:24°")).toBeTruthy();
+    expect(getByText("High 31° · Low 24°")).toBeTruthy();
     expect(getByText("Rain 40%")).toBeTruthy();
 
     cleanup();
@@ -192,8 +195,10 @@ describe("WidgetsPanel", () => {
       ],
       onManage: vi.fn()
     });
-    expect(system.getByText("CPU 23%")).toBeTruthy();
-    expect(system.getByText("RAM 48%")).toBeTruthy();
+    expect(system.getByText("CPU")).toBeTruthy();
+    expect(system.getByText("23%")).toBeTruthy();
+    expect(system.getByText("Memory")).toBeTruthy();
+    expect(system.getByText("4.0 of 8 GB · 48%")).toBeTruthy();
     cleanup();
 
     const ai = render(WidgetsPanel, {
@@ -216,7 +221,8 @@ describe("WidgetsPanel", () => {
       onManage: vi.fn()
     });
     expect(ai.getByText("Claude")).toBeTruthy();
-    expect(ai.getByText("38% · Resets in 2h")).toBeTruthy();
+    expect(ai.getByText("38%")).toBeTruthy();
+    expect(ai.getByText("Resets in 2h")).toBeTruthy();
     cleanup();
 
     const emptyAi = render(WidgetsPanel, {
@@ -233,7 +239,7 @@ describe("WidgetsPanel", () => {
     });
     const section = container.querySelector(".widgets-panel") as HTMLElement;
     expect(section).toBeTruthy();
-    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getByText(/Next prayer/)).toBeTruthy();
 
     await fireEvent.click(getByRole("button", { name: "Show Weather" }));
     expect(getByText("Partly cloudy")).toBeTruthy();
@@ -242,7 +248,7 @@ describe("WidgetsPanel", () => {
     expect(getByText("Partly cloudy")).toBeTruthy();
 
     await fireEvent.keyDown(section, { key: "ArrowLeft" });
-    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getByText(/Next prayer/)).toBeTruthy();
   });
 
   it("clamps the index when cards shrink", async () => {
@@ -255,7 +261,7 @@ describe("WidgetsPanel", () => {
     expect(getByText("Partly cloudy")).toBeTruthy();
 
     await rerender({ cards: [prayer], onManage: vi.fn() });
-    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getByText(/Next prayer/)).toBeTruthy();
   });
 
   it("makes the panel focusable so arrow keys work with one card", async () => {
@@ -268,7 +274,7 @@ describe("WidgetsPanel", () => {
     section.focus();
     expect(document.activeElement).toBe(section);
     await fireEvent.keyDown(section, { key: "ArrowRight" });
-    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getByText(/Next prayer/)).toBeTruthy();
   });
 
   it("moves focus to the panel before arrow navigation with two cards", async () => {
@@ -298,5 +304,19 @@ describe("WidgetsPanel", () => {
 
     await rerender({ cards: [], onManage: vi.fn(), onActiveCardChange });
     expect(onActiveCardChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("cycles cards with prev and next arrow buttons without a counter", async () => {
+    const { getByRole, getByText, queryByText } = render(WidgetsPanel, {
+      cards: [prayer, weather],
+      onManage: vi.fn()
+    });
+
+    await fireEvent.click(getByRole("button", { name: "Next widget" }));
+    expect(getByText("Partly cloudy")).toBeTruthy();
+    expect(queryByText("2 of 2")).toBeNull();
+
+    await fireEvent.click(getByRole("button", { name: "Previous widget" }));
+    expect(getByText(/Next prayer/)).toBeTruthy();
   });
 });
