@@ -38,6 +38,7 @@ export { default as VectorBot } from "./components/VectorBot.svelte";
 export type { BotState } from "./components/VectorBot.svelte";
 export { default as VoiceStage } from "./components/VoiceStage.svelte";
 export { default as VolumePeek } from "./components/VolumePeek.svelte";
+export { default as WidgetsPanel } from "./components/WidgetsPanel.svelte";
 
 export {
   EXIT_GRACE_MS,
