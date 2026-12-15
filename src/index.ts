@@ -74,6 +74,7 @@ export {
 } from "./core/tauri";
 export {
   canAcceptDrop,
+  canShowShortcutNotice,
   canStartCapture,
   isUtilityState,
   shouldQueueDue

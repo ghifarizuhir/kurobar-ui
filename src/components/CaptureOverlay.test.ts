@@ -38,7 +38,7 @@ function stubPointerCapture(root: HTMLElement) {
 }
 
 async function firePointer(
-  target: HTMLElement,
+  target: HTMLElement | Window,
   type: string,
   init: { pointerId?: number; button?: number; clientX?: number; clientY?: number }
 ) {
@@ -139,6 +139,25 @@ describe("CaptureOverlay", () => {
     expect(root.querySelector(".selection")).toBeNull();
     await firePointer(root, "pointerup", { pointerId: 1 });
     expect(onFinish).not.toHaveBeenCalled();
+    restore();
+  });
+
+  it("tracks drags on window when pointer capture is unavailable", async () => {
+    const restore = mockBounds();
+    const onFinish = vi.fn();
+    const { getByRole } = render(CaptureOverlay, {
+      imageUrl: "data:image/png;base64,iVBORw0KGgo=",
+      imageWidth: 400,
+      imageHeight: 200,
+      onFinish,
+      onCancel: vi.fn()
+    });
+
+    const root = getByRole("application");
+    await firePointer(root, "pointerdown", { button: 0, pointerId: 1, clientX: 10, clientY: 20 });
+    await firePointer(window, "pointermove", { pointerId: 1, clientX: 110, clientY: 70 });
+    await firePointer(window, "pointerup", { pointerId: 1 });
+    expect(onFinish).toHaveBeenCalledWith({ x: 20, y: 40, width: 200, height: 100 });
     restore();
   });
 

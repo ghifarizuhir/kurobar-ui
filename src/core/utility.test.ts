@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canAcceptDrop,
+  canShowShortcutNotice,
   canStartCapture,
   isUtilityState,
   shouldQueueDue
@@ -38,5 +39,16 @@ describe("utility state guards", () => {
     expect(shouldQueueDue("expanded", false)).toBe(true);
     expect(shouldQueueDue("idle", true)).toBe(true);
     expect(shouldQueueDue("idle", false)).toBe(false);
+  });
+
+  it("shows the shortcut notice only in resting states without due or input", () => {
+    expect(canShowShortcutNotice("idle", false, false)).toBe(true);
+    expect(canShowShortcutNotice("media", false, false)).toBe(true);
+    expect(canShowShortcutNotice("mini", false, false)).toBe(true);
+    for (const state of ["expanded", "peek", "capture", "shelf", "task"] as const) {
+      expect(canShowShortcutNotice(state, false, false)).toBe(false);
+    }
+    expect(canShowShortcutNotice("idle", true, false)).toBe(false);
+    expect(canShowShortcutNotice("idle", false, true)).toBe(false);
   });
 });

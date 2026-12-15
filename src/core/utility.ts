@@ -16,3 +16,12 @@ export function canAcceptDrop(state: NotchState): boolean {
 export function shouldQueueDue(state: NotchState, inputFocused: boolean): boolean {
   return inputFocused || state === "expanded" || isUtilityState(state);
 }
+
+export function canShowShortcutNotice(
+  state: NotchState,
+  inputFocused: boolean,
+  hasDue: boolean
+): boolean {
+  if (inputFocused || hasDue) return false;
+  return state === "idle" || state === "media" || state === "mini";
+}

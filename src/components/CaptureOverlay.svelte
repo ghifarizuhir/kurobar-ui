@@ -149,9 +149,15 @@
     root?.focus();
     window.addEventListener("resize", measure);
     window.addEventListener("blur", cancelDrag);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
     return () => {
       window.removeEventListener("resize", measure);
       window.removeEventListener("blur", cancelDrag);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
     };
   });
 
@@ -168,9 +174,6 @@
   tabindex="-1"
   bind:this={root}
   onpointerdown={onPointerDown}
-  onpointermove={onPointerMove}
-  onpointerup={onPointerUp}
-  onpointercancel={onPointerCancel}
   onlostpointercapture={onLostPointerCapture}
   onkeydown={onKeyDown}
   oncontextmenu={onContextMenu}
