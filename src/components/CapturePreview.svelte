@@ -45,51 +45,66 @@
 </script>
 
 <section class="capture-preview" aria-label="Screenshot preview">
-  <header class="head">
-    <span class="title">Screenshot</span>
-    {#if mode === "preview"}
-      <span class="dims tnum">{width} × {height}</span>
-    {/if}
-  </header>
-
   {#if mode === "preview"}
-    <div class="image">
+    <div class="shot">
       <img src={imageUrl} alt="Screenshot preview" />
-    </div>
-    <footer class="foot">
-      <span class:error class="meta">{footnote}</span>
-      <div class="actions">
-        <button type="button" class="ghost" disabled={saving} onclick={onDiscard}>
-          Discard
-        </button>
-        <button
-          type="button"
-          class="primary capture-save"
-          disabled={saving || shelfFull}
-          onclick={onSave}
-        >
-          {primaryLabel}
-        </button>
+      <div class="scrim" aria-hidden="true"></div>
+
+      <div class="ov top">
+        <span class="chip">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+          </svg>
+          Screenshot
+        </span>
+        <span class="chip tnum">{width} × {height}</span>
       </div>
-    </footer>
+
+      <div class="ov bottom">
+        <span class="chip meta tnum" class:error={Boolean(error) || shelfFull}>{footnote}</span>
+        <div class="actions">
+          <button type="button" class="btn glass" disabled={saving} onclick={onDiscard}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" />
+            </svg>
+            Discard
+          </button>
+          <button
+            type="button"
+            class="btn pri capture-save"
+            disabled={saving || shelfFull}
+            onclick={onSave}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {primaryLabel}
+          </button>
+        </div>
+      </div>
+    </div>
   {:else}
-    <div class="discarded">
-      <span class="discarded-title">Screenshot discarded</span>
-      <span class="discarded-sub">This screenshot will be deleted in 5 seconds.</span>
-    </div>
-    <footer class="foot">
-      <span class:error class="meta">{error || "You can still restore it."}</span>
-      <div class="actions">
-        <button
-          type="button"
-          class="primary capture-save"
-          disabled={saving}
-          onclick={onUndo}
-        >
-          Undo
-        </button>
+    <div class="shot discarded-surface">
+      <div class="discarded">
+        <span class="discarded-title">Screenshot discarded</span>
+        <span class="discarded-sub">This screenshot will be deleted in 5 seconds.</span>
       </div>
-    </footer>
+      <div class="ov bottom">
+        <span class="chip meta" class:error={Boolean(error)}>
+          {error || "You can still restore it."}
+        </span>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn pri capture-save"
+            disabled={saving}
+            onclick={onUndo}
+          >
+            Undo
+          </button>
+        </div>
+      </div>
+    </div>
   {/if}
 </section>
 
@@ -97,91 +112,91 @@
   .capture-preview {
     width: 100%;
     height: 100%;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    padding: 8px;
   }
 
-  .head {
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-
-  .title {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-primary);
-  }
-
-  .dims {
-    font-size: 11px;
-    color: var(--ink-dim);
-  }
-
-  .image {
-    flex: 1;
-    min-height: 0;
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    background: var(--art-fallback);
-    overflow: hidden;
-  }
-
-  .image img {
+  .shot {
+    position: relative;
     width: 100%;
     height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #292929, #0b0b0b);
+  }
+
+  .shot img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
-    object-fit: contain;
   }
 
-  .discarded {
-    flex: 1;
-    min-height: 0;
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      rgba(0, 0, 0, 0.55),
+      transparent 34%,
+      transparent 58%,
+      rgba(0, 0, 0, 0.78)
+    );
+    pointer-events: none;
+  }
+
+  .ov {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    z-index: 2;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    background: var(--art-fallback);
-  }
-
-  .discarded-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-primary);
-  }
-
-  .discarded-sub {
-    font-size: 11px;
-    color: var(--ink-dim);
-  }
-
-  .foot {
-    height: 28px;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
   }
 
-  .meta {
-    min-width: 0;
-    font-size: 10px;
-    color: var(--ink-faint);
+  .ov.top {
+    top: 14px;
+  }
+
+  .ov.bottom {
+    bottom: 12px;
+  }
+
+  .chip {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.52);
+    color: #f5f5f7;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     white-space: nowrap;
+  }
+
+  .chip.meta {
+    max-width: 190px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .meta.error {
-    color: var(--status-red);
+  .chip.meta.error {
+    color: #fca5a5;
+  }
+
+  .chip svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
   }
 
   .actions {
@@ -191,44 +206,86 @@
     flex-shrink: 0;
   }
 
-  button {
-    height: 28px;
-    padding: 0 10px;
-    border-radius: 8px;
-    font-size: 11px;
+  .btn {
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 20px;
+    font-family: var(--font-sans);
+    font-size: 14px;
     font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    transition: background-color 140ms ease, opacity 140ms ease;
   }
 
-  button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+  .btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
   }
 
-  button:disabled {
+  .btn:disabled {
+    opacity: 0.5;
     cursor: default;
-    opacity: 0.45;
   }
 
-  .ghost {
-    border: 1px solid var(--hairline);
-    background: transparent;
-    color: var(--ink-dim);
+  .btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 
-  .ghost:hover:not(:disabled) {
-    background: var(--surface-hover);
-    color: var(--ink-primary);
+  .glass {
+    background: rgba(255, 255, 255, 0.18);
+    color: #f5f5f7;
   }
 
-  .primary {
-    border: 1px solid transparent;
-    background: var(--accent-fill);
-    color: #fff;
+  .glass:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.26);
   }
 
-  .primary:hover:not(:disabled) {
-    background: var(--accent);
+  .pri {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .pri:not(:disabled):hover {
+    background: #e4e4e7;
+    color: #000000;
+  }
+
+  .discarded-surface {
+    background: #0b0b0e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .discarded {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding-bottom: 36px;
+    text-align: center;
+  }
+
+  .discarded-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f5f5f7;
+  }
+
+  .discarded-sub {
+    font-size: 12px;
+    color: #a8a8b3;
   }
 </style>
