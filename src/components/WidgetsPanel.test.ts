@@ -282,4 +282,21 @@ describe("WidgetsPanel", () => {
     await fireEvent.keyDown(section, { key: "ArrowRight" });
     expect(getByText("Partly cloudy")).toBeTruthy();
   });
+
+  it("notifies parent of active card id changes", async () => {
+    const onActiveCardChange = vi.fn();
+    const { container, rerender } = render(WidgetsPanel, {
+      cards: [prayer, weather],
+      onManage: vi.fn(),
+      onActiveCardChange
+    });
+    expect(onActiveCardChange).toHaveBeenLastCalledWith("prayer");
+
+    const section = container.querySelector(".widgets-panel") as HTMLElement;
+    await fireEvent.keyDown(section, { key: "ArrowRight" });
+    expect(onActiveCardChange).toHaveBeenLastCalledWith("weather");
+
+    await rerender({ cards: [], onManage: vi.fn(), onActiveCardChange });
+    expect(onActiveCardChange).toHaveBeenLastCalledWith(null);
+  });
 });

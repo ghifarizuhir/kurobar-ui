@@ -5,7 +5,8 @@
     dayOffsetLabel,
     formatTemperature,
     widgetLabel,
-    type WidgetCard
+    type WidgetCard,
+    type WidgetId
   } from "../core/widgets";
   import Icon from "./Icon.svelte";
   import UsageRing from "./UsageRing.svelte";
@@ -13,13 +14,18 @@
   interface Props {
     cards: WidgetCard[];
     onManage: () => void;
+    onActiveCardChange?: (id: WidgetId | null) => void;
   }
 
-  let { cards, onManage }: Props = $props();
+  let { cards, onManage, onActiveCardChange }: Props = $props();
 
   let index = $state(0);
   let currentIndex = $derived(clampWidgetIndex(index, cards.length));
   let activeCard = $derived(cards[currentIndex] ?? null);
+
+  $effect(() => {
+    onActiveCardChange?.(activeCard?.id ?? null);
+  });
 
   function bucketLabel(bucket: string): string {
     const text = bucket.replaceAll("_", " ");
