@@ -27,11 +27,11 @@ const settings = {
 };
 
 describe("SettingsPanel recovery", () => {
-  it("does not submit a typed key when only the theme changes", async () => {
+  it("displays key status without a text input and saves theme changes", async () => {
     invoke.mockResolvedValueOnce(settings);
     invoke.mockResolvedValueOnce({ ...settings, theme: "instrument" });
 
-    const { getByRole, findByPlaceholderText } = render(SettingsPanel, {
+    const { getByRole, findByText, queryByRole } = render(SettingsPanel, {
       theme: "classic",
       aiQuotaAlerts: true,
       miniMode: false,
@@ -42,8 +42,8 @@ describe("SettingsPanel recovery", () => {
       onKeyChange: vi.fn()
     });
 
-    const input = await findByPlaceholderText(/Saved/);
-    await fireEvent.input(input, { target: { value: "sk-unsaved-key" } });
+    expect(await findByText(/Saved \(sk-test-•••d4b5\)/)).toBeTruthy();
+    expect(queryByRole("textbox")).toBeNull();
     await fireEvent.click(getByRole("button", { name: "Instrument" }));
 
     await waitFor(() => {
@@ -57,7 +57,7 @@ describe("SettingsPanel recovery", () => {
     invoke.mockResolvedValueOnce(settings);
     invoke.mockRejectedValueOnce(new Error("disk full"));
 
-    const { getByRole, findByPlaceholderText, findByRole, findByText } = render(SettingsPanel, {
+    const { getByRole, findByRole, findByText } = render(SettingsPanel, {
 
       theme: "classic",
       aiQuotaAlerts: true,
@@ -69,7 +69,7 @@ describe("SettingsPanel recovery", () => {
       onKeyChange: vi.fn()
     });
 
-    await findByPlaceholderText(/Saved/);
+    await findByText(/Saved \(sk-test-•••d4b5\)/);
     await fireEvent.click(getByRole("switch", { name: "Autostart: Off" }));
 
     expect(await findByText("Couldn't save")).toBeTruthy();

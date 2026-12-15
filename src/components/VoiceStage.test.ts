@@ -21,21 +21,18 @@ beforeEach(() => {
 describe("VoiceStage first run", () => {
   it("replaces the voice CTA with setup actions when no key is configured", async () => {
     const onAddKey = vi.fn();
-    const onTypeInstead = vi.fn();
     const { getByRole, getByText, queryByRole } = render(VoiceStage, {
       hasOpenrouterKey: false,
-      onAddKey,
-      onTypeInstead
+      onAddKey
     });
 
     expect(queryByRole("button", { name: /Hold or click to talk/ })).toBeNull();
+    expect(queryByRole("button", { name: "Type a note" })).toBeNull();
     expect(getByText(/OpenRouter key/)).toBeTruthy();
 
     await fireEvent.click(getByRole("button", { name: "Add key" }));
-    await fireEvent.click(getByRole("button", { name: "Type a note" }));
 
     expect(onAddKey).toHaveBeenCalledOnce();
-    expect(onTypeInstead).toHaveBeenCalledOnce();
   });
 
   it("does not offer the voice CTA before settings have loaded", () => {
@@ -53,7 +50,7 @@ describe("VoiceStage first run", () => {
     });
 
     expect(queryByText(/Hey, what’s on my schedule today/)).toBeNull();
-    expect(getByText(/save a note or set a reminder/)).toBeTruthy();
+    expect(getByText(/quick voice actions/)).toBeTruthy();
     expect(getByText("Hold or click to talk")).toBeTruthy();
   });
 });

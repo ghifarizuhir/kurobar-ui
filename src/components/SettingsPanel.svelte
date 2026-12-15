@@ -17,7 +17,7 @@
     onThemeChange: (theme: "classic" | "instrument") => void;
     onAlertsChange: (enabled: boolean) => void;
     onToggleMini: () => void;
-    onFocusChange: (focused: boolean) => void;
+    onFocusChange?: (focused: boolean) => void;
     onKeyChange?: (hasKey: boolean) => void;
   }
 
@@ -28,19 +28,15 @@
     onThemeChange,
     onAlertsChange,
     onToggleMini,
-    onFocusChange,
+    onFocusChange = () => {},
     onKeyChange = () => {},
   }: Props = $props();
 
-  let apiKeyInput = $state("");
   let autostart = $state(false);
   let maskedKey = $state<string | null>(null);
   let savedBanner = $state(false);
   let saveError = $state(false);
-  let savingKey = $state(false);
-  let keyStatus = $state<"idle" | "saved" | "error">("idle");
   let bannerTimer: ReturnType<typeof setTimeout> | null = null;
-  let keyTimer: ReturnType<typeof setTimeout> | null = null;
 
   onMount(async () => {
     try {
@@ -90,39 +86,8 @@
     }
   }
 
-  async function saveKey() {
-    const value = apiKeyInput.trim();
-    if (!value) {
-      keyStatus = "error";
-      return;
-    }
-    if (savingKey) return;
-    savingKey = true;
-    keyStatus = "idle";
-    try {
-      const updated = await safeInvoke<AppSettingsView>("save_settings", {
-        theme,
-        autostart,
-        aiQuotaAlerts,
-        openrouterApiKey: value,
-      });
-      if (!updated) throw new Error("save failed");
-      maskedKey = updated.openrouter_key_masked;
-      onKeyChange(updated.has_openrouter_key);
-      apiKeyInput = "";
-      keyStatus = "saved";
-      if (keyTimer) clearTimeout(keyTimer);
-      keyTimer = setTimeout(() => (keyStatus = "idle"), 1800);
-    } catch {
-      keyStatus = "error";
-    } finally {
-      savingKey = false;
-    }
-  }
-
   onDestroy(() => {
     if (bannerTimer) clearTimeout(bannerTimer);
-    if (keyTimer) clearTimeout(keyTimer);
     onFocusChange(false);
     void setFocusGuard(false);
   });
@@ -192,49 +157,11 @@
     </div>
   </div>
 
-  <form
-    class="setting-row"
-    onsubmit={(e) => {
-      e.preventDefault();
-      void saveKey();
-    }}
-  >
-    <span class="label" title="Create an API key on OpenRouter">OpenRouter key</span>
-    <div class="key-wrap">
-      <input
-        type="password"
-        class="key-input"
-        bind:value={apiKeyInput}
-        oninput={() => (keyStatus = "idle")}
-        title="Create an API key on OpenRouter"
-        onfocus={() => {
-          onFocusChange(true);
-          void setFocusGuard(true);
-        }}
-        onblur={() => {
-          onFocusChange(false);
-          void setFocusGuard(false);
-        }}
-        placeholder={maskedKey ? `Saved (${maskedKey})` : "Paste your API key"}
-      />
-      <button
-        type="submit"
-        class="save-pill"
-        class:error={keyStatus === "error"}
-        class:saved={keyStatus === "saved"}
-        disabled={!apiKeyInput.trim() || savingKey}
-      >
-        {savingKey
-          ? "Saving…"
-          : keyStatus === "saved"
-            ? "Saved"
-            : keyStatus === "error"
-              ? "Retry"
-              : "Save"}
-      </button>
-    </div>
-  </form>
-  <div class="key-hint">Create a key at openrouter.ai/keys.</div>
+  <div class="setting-row">
+    <span class="label">OpenRouter key</span>
+    <span class="key-status tnum">{maskedKey ? `Saved (${maskedKey})` : "Managed in Hub"}</span>
+  </div>
+  <div class="key-hint">Manage your API key in Hub Settings.</div>
 </section>
 
 <style>
@@ -339,64 +266,10 @@
     color: var(--ink-primary);
   }
 
-  .key-wrap {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 280px;
-  }
-
-  .key-input {
-    flex: 1;
-    min-width: 0;
-    height: 26px;
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--border-input-rest);
-    border-radius: 8px;
-    padding: 0 8px;
-    color: var(--ink-primary);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    outline: none;
-    user-select: text;
-  }
-
-  .key-input:focus {
-    border-color: var(--accent);
-  }
-
-  .key-input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .save-pill {
-    border: 0;
-    height: 26px;
-    padding: 0 12px;
-    border-radius: var(--r-pill);
-    background: var(--accent-fill);
-    color: var(--on-accent);
-    font-family: var(--font-sans);
+  .key-status {
     font-size: 11px;
     font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .save-pill:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  .save-pill.error {
-    background: var(--status-red);
-  }
-
-  .save-pill.saved {
-    background: var(--status-green);
-    color: #000000;
+    color: var(--ink-dim);
   }
 
   .key-hint {

@@ -48,8 +48,8 @@
     hasOpenrouterKey === null
       ? "Checking voice setup…"
       : hasOpenrouterKey
-        ? "Ask me to save a note or set a reminder."
-        : "Voice requires an OpenRouter key. Add one, or type a note below."
+        ? "Ask me for status, quotas, or quick voice actions."
+        : "Voice requires an OpenRouter key. Add one in Hub Settings."
   );
 
   let unlistenVoice: (() => void) | null = null;
@@ -194,9 +194,6 @@
         <button type="button" class="voice-pill primary" onclick={onAddKey}>
           <span>Add key</span>
         </button>
-        <button type="button" class="voice-pill" onclick={onTypeInstead}>
-          <span>Type a note</span>
-        </button>
       {:else if botState === "idle"}
         <button
           type="button"
@@ -210,9 +207,6 @@
         >
           <span class="dot blue"></span>
           <span>Hold or click to talk</span>
-        </button>
-        <button type="button" class="type-link" onclick={onTypeInstead}>
-          Type a note
         </button>
       {:else if botState === "listening"}
         <button
@@ -303,21 +297,6 @@
   .checking {
     font-size: 11px;
     color: var(--ink-faint);
-  }
-
-  .type-link {
-    border: 0;
-    background: transparent;
-    color: var(--ink-dim);
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 0 2px;
-    cursor: pointer;
-  }
-
-  .type-link:hover {
-    color: var(--ink-primary);
   }
 
   .dot {

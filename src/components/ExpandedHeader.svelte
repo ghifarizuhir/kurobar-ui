@@ -4,8 +4,6 @@
   export type ActiveTool =
     | "home"
     | "media"
-    | "notes"
-    | "reminders"
     | "widgets"
     | "ai"
     | "settings"
@@ -22,14 +20,12 @@
   let { clock, dateLabel, activeTool, onSelectTool, keyboardMode = false }: Props = $props();
 
   const primary: {
-    id: "home" | "media" | "notes" | "reminders" | "widgets";
+    id: "home" | "media" | "widgets";
     icon: IconName;
     label: string;
   }[] = [
     { id: "home", icon: "bot", label: "Agent" },
     { id: "media", icon: "music", label: "Media" },
-    { id: "notes", icon: "notes", label: "Notes" },
-    { id: "reminders", icon: "bell-reminder", label: "Reminders" },
     { id: "widgets", icon: "widgets", label: "Widgets" }
   ];
 
