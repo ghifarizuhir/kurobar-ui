@@ -170,7 +170,7 @@
 <div
   class="capture-overlay"
   role="application"
-  aria-label="Screenshot region selection"
+  aria-label="Screenshot area selection"
   tabindex="-1"
   bind:this={root}
   onpointerdown={onPointerDown}
@@ -200,7 +200,7 @@
     </div>
   {/if}
 
-  <div class="hint">Drag to select · Esc to cancel</div>
+  <div class="hint">Drag to select. Esc to cancel.</div>
 </div>
 
 <style>

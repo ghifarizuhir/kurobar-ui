@@ -25,7 +25,7 @@
   {#if reminder}
     <span class="next-rem tnum">{reminder}</span>
   {:else}
-    <svg class="mini-bot" width="26" height="20" viewBox="0 0 26 20" aria-label="AI Ready">
+    <svg class="mini-bot" width="26" height="20" viewBox="0 0 26 20" aria-label="AI assistant ready">
       <rect x="0" y="7" width="3" height="6" rx="1.5" fill="#8b9d9f" />
       <rect x="23" y="7" width="3" height="6" rx="1.5" fill="#8b9d9f" />
       <rect x="5" y="2" width="18" height="16" rx="6" fill="#4b585a" />

@@ -93,7 +93,7 @@ describe("ShelfPanel", () => {
     expect((getByRole("button", { name: "Remove report.pdf" }) as HTMLButtonElement).disabled).toBe(
       true
     );
-    expect((getByRole("button", { name: "Clear all" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((getByRole("button", { name: "Clear shelf" }) as HTMLButtonElement).disabled).toBe(true);
     expect((getByRole("button", { name: "Close shelf" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -134,9 +134,9 @@ describe("ShelfPanel", () => {
       onClear,
       onClose: vi.fn()
     });
-    await fireEvent.click(getByRole("button", { name: "Clear all" }));
-    expect(getByText("Clear all?")).toBeTruthy();
-    await fireEvent.click(getByRole("button", { name: "Confirm clear" }));
+    await fireEvent.click(getByRole("button", { name: "Clear shelf" }));
+    expect(getByText("Clear shelf?")).toBeTruthy();
+    await fireEvent.click(getByRole("button", { name: "Clear shelf" }));
     expect(onClear).toHaveBeenCalledOnce();
   });
 
@@ -151,7 +151,7 @@ describe("ShelfPanel", () => {
       onClose
     });
     expect(getByText("Shelf is empty")).toBeTruthy();
-    expect(getByText("Drag files to the notch")).toBeTruthy();
+    expect(getByText("Drag files to the notch to add them.")).toBeTruthy();
     await fireEvent.click(getByRole("button", { name: "Close shelf" }));
     expect(onClose).toHaveBeenCalledOnce();
   });

@@ -71,7 +71,7 @@ describe("NotesPanel recovery", () => {
     await fireEvent.click(getByRole("button", { name: "Delete note" }));
     await fireEvent.click(getByRole("button", { name: "Confirm delete note" }));
 
-    await waitFor(() => expect(getByText("Couldn't delete note.")).toBeTruthy());
+    await waitFor(() => expect(getByText("Couldn't delete the note.")).toBeTruthy());
     expect(getByText("Buy milk")).toBeTruthy();
 
     invoke.mockResolvedValueOnce(null);

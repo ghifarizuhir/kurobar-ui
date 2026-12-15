@@ -16,7 +16,7 @@ describe("TaskBanner", () => {
     });
 
     expect(getByRole("button", { name: "Done" })).toBeTruthy();
-    expect(getByRole("button", { name: "Snooze 10m" })).toBeTruthy();
+    expect(getByRole("button", { name: "Snooze 10 min" })).toBeTruthy();
   });
 
   it("keeps action clicks inside the banner", async () => {
@@ -56,11 +56,11 @@ describe("TaskBanner", () => {
     const { getByText } = render(TaskBanner, {
       title: "Standup",
       subtitle: "Reminder · 09:00",
-      error: "Couldn't save — try again.",
+      error: "Couldn't update reminder. Try again.",
       onPrimary: vi.fn(),
       onSecondary: vi.fn()
     });
 
-    expect(getByText("Couldn't save — try again.")).toBeTruthy();
+    expect(getByText("Couldn't update reminder. Try again.")).toBeTruthy();
   });
 });

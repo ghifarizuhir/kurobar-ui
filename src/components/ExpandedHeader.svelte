@@ -83,7 +83,7 @@
 
   <div
     class="tool-bar"
-    aria-label="Notch Tools"
+    aria-label="Notch tools"
     role="toolbar"
     tabindex="-1"
     bind:this={navEl}

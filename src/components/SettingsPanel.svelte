@@ -133,7 +133,7 @@
     <span class="caption">SETTINGS</span>
     <div class="head-actions">
       {#if saveError}
-        <span class="saved-tag error" role="status" aria-live="polite">Save failed</span>
+        <span class="saved-tag error" role="status" aria-live="polite">Couldn't save</span>
       {:else if savedBanner}
         <span class="saved-tag">Saved</span>
       {/if}
@@ -145,7 +145,7 @@
         aria-checked={aiQuotaAlerts}
         onclick={() => void savePreferences(theme, !aiQuotaAlerts)}
       >
-        Alerts: {aiQuotaAlerts ? "On" : "Off"}
+        AI alerts: {aiQuotaAlerts ? "On" : "Off"}
       </button>
       <button
         type="button"
@@ -165,7 +165,7 @@
         aria-checked={miniMode}
         onclick={onToggleMini}
       >
-        Mini: {miniMode ? "On" : "Off"}
+        Mini mode: {miniMode ? "On" : "Off"}
       </button>
     </div>
   </div>
@@ -199,14 +199,14 @@
       void saveKey();
     }}
   >
-    <span class="label" title="Create a key at https://openrouter.ai/keys">OpenRouter Key</span>
+    <span class="label" title="Create an API key on OpenRouter">OpenRouter key</span>
     <div class="key-wrap">
       <input
         type="password"
         class="key-input"
         bind:value={apiKeyInput}
         oninput={() => (keyStatus = "idle")}
-        title="Create a key at https://openrouter.ai/keys"
+        title="Create an API key on OpenRouter"
         onfocus={() => {
           onFocusChange(true);
           void setFocusGuard(true);
@@ -215,7 +215,7 @@
           onFocusChange(false);
           void setFocusGuard(false);
         }}
-        placeholder={maskedKey ? `Configured (${maskedKey})` : "sk-or-v1-..."}
+        placeholder={maskedKey ? `Saved (${maskedKey})` : "Paste your API key"}
       />
       <button
         type="submit"
@@ -234,7 +234,7 @@
       </button>
     </div>
   </form>
-  <div class="key-hint">Create one at openrouter.ai/keys</div>
+  <div class="key-hint">Create a key at openrouter.ai/keys.</div>
 </section>
 
 <style>

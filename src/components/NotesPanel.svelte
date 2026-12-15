@@ -83,7 +83,7 @@
       notes = [created, ...notes];
       composerText = "";
     } catch {
-      composerError = "Couldn't save note.";
+      composerError = "Couldn't save the note.";
     } finally {
       adding = false;
     }
@@ -111,7 +111,7 @@
         notes = [updated, ...notes.filter((n) => n.id !== id)];
       }
     } catch {
-      error = "Couldn't save note.";
+      error = "Couldn't save the note.";
       retryKind = null;
       return;
     }
@@ -136,7 +136,7 @@
     try {
       await safeInvoke("delete_note_item", { id });
     } catch {
-      error = "Couldn't delete note.";
+      error = "Couldn't delete the note.";
       retryKind = "delete";
       failedDeleteId = id;
       confirmingId = null;
@@ -195,7 +195,7 @@
     <span class="caption">NOTES · {notes.length}</span>
     {#if notes.length > 0 && voiceAvailable}
       <div class="header-actions">
-        <button type="button" class="agent-pill" onclick={onAskAgent} title="Dictate note via Voice Agent">
+        <button type="button" class="agent-pill" onclick={onAskAgent} title="Dictate a note with Agent">
           <Icon name="mic" size={12} />
           <span>Dictate</span>
         </button>
@@ -254,13 +254,13 @@
     <div class="empty-card">
       <span class="empty-hint">
         {voiceAvailable
-          ? "No notes yet — type above, or dictate with Agent."
-          : "No notes yet — type above."}
+          ? "No notes yet. Type above or dictate with Agent."
+          : "No notes yet. Type above to add one."}
       </span>
       {#if voiceAvailable}
         <button type="button" class="primary-cta" onclick={onAskAgent}>
           <Icon name="mic" size={12} />
-          <span>Dictate Note</span>
+          <span>Dictate a note</span>
         </button>
       {/if}
     </div>
@@ -282,7 +282,7 @@
             <button
               type="button"
               class="note-body"
-              title="Click to edit typo"
+              title="Click to edit note"
               onclick={() => void startEdit(item)}
             >
               {item.content}

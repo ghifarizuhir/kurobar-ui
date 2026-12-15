@@ -28,7 +28,7 @@ describe("VoiceStage first run", () => {
       onTypeInstead
     });
 
-    expect(queryByRole("button", { name: /Hold or Click to Talk/ })).toBeNull();
+    expect(queryByRole("button", { name: /Hold or click to talk/ })).toBeNull();
     expect(getByText(/OpenRouter key/)).toBeTruthy();
 
     await fireEvent.click(getByRole("button", { name: "Add key" }));
@@ -43,7 +43,7 @@ describe("VoiceStage first run", () => {
       hasOpenrouterKey: null
     });
 
-    expect(queryByRole("button", { name: /Hold or Click to Talk/ })).toBeNull();
+    expect(queryByRole("button", { name: /Hold or click to talk/ })).toBeNull();
     expect(getByText(/Checking voice setup/)).toBeTruthy();
   });
 
@@ -54,7 +54,7 @@ describe("VoiceStage first run", () => {
 
     expect(queryByText(/Hey, what’s on my schedule today/)).toBeNull();
     expect(getByText(/save a note or set a reminder/)).toBeTruthy();
-    expect(getByText("Hold or Click to Talk")).toBeTruthy();
+    expect(getByText("Hold or click to talk")).toBeTruthy();
   });
 });
 

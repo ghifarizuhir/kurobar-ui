@@ -18,7 +18,7 @@
     tone = "amber",
     error = "",
     primaryLabel = "Done",
-    secondaryLabel = "Snooze 10m",
+    secondaryLabel = "Snooze 10 min",
     onPrimary,
     onSecondary,
   }: Props = $props();

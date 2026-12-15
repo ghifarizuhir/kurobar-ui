@@ -43,7 +43,7 @@ describe("CapturePreview", () => {
     expect((getByRole("button", { name: "Save to shelf" }) as HTMLButtonElement).disabled).toBe(
       true
     );
-    expect(getByText("Shelf full — clear items first")).toBeTruthy();
+    expect(getByText("Shelf is full. Remove some items first.")).toBeTruthy();
   });
 
   it("shows undo in discarded mode", async () => {
@@ -62,12 +62,12 @@ describe("CapturePreview", () => {
   it("keeps the preview when save fails", () => {
     const { getByText, getByRole } = render(CapturePreview, {
       ...base,
-      error: "Couldn't save — try again.",
+      error: "Couldn't save. Try again.",
       onSave: vi.fn(),
       onDiscard: vi.fn(),
       onUndo: vi.fn()
     });
-    expect(getByText("Couldn't save — try again.")).toBeTruthy();
+    expect(getByText("Couldn't save. Try again.")).toBeTruthy();
     expect(getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
@@ -89,13 +89,13 @@ describe("CapturePreview", () => {
     const { getByText, getByRole } = render(CapturePreview, {
       ...base,
       mode: "discarded",
-      error: "Couldn't discard — Esc to retry.",
+      error: "Couldn't discard. Press Esc to retry.",
       saving: true,
       onSave: vi.fn(),
       onDiscard: vi.fn(),
       onUndo: vi.fn()
     });
-    expect(getByText("Couldn't discard — Esc to retry.")).toBeTruthy();
+    expect(getByText("Couldn't discard. Press Esc to retry.")).toBeTruthy();
     expect((getByRole("button", { name: "Undo" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

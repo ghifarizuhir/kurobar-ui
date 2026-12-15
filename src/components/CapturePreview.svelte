@@ -36,7 +36,7 @@
     error
       ? error
       : shelfFull
-        ? "Shelf full — clear items first"
+        ? "Shelf is full. Remove some items first."
         : formatBytes(sizeBytes),
   );
   const primaryLabel = $derived(
@@ -75,10 +75,10 @@
   {:else}
     <div class="discarded">
       <span class="discarded-title">Screenshot discarded</span>
-      <span class="discarded-sub">The file will be deleted in 5s.</span>
+      <span class="discarded-sub">This screenshot will be deleted in 5 seconds.</span>
     </div>
     <footer class="foot">
-      <span class:error class="meta">{error || "You can still bring it back."}</span>
+      <span class:error class="meta">{error || "You can still restore it."}</span>
       <div class="actions">
         <button
           type="button"

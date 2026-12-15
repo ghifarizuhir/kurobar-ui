@@ -20,11 +20,11 @@ describe("DropTarget", () => {
       validation: { ok: false, count: 1, total_bytes: 0, error: "Folders aren't supported." }
     });
     expect(getByText("Folders aren't supported.")).toBeTruthy();
-    expect(getByText("Drop to hold")).toBeTruthy();
+    expect(getByText("Add to shelf")).toBeTruthy();
   });
 
   it("prompts when no files are over the target", () => {
     const { getByText } = render(DropTarget, { fileCount: 0, validation: null });
-    expect(getByText("Drop files to hold them")).toBeTruthy();
+    expect(getByText("Drop files to add them to the shelf")).toBeTruthy();
   });
 });

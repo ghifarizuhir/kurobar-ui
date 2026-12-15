@@ -42,7 +42,7 @@ describe("SettingsPanel recovery", () => {
       onKeyChange: vi.fn()
     });
 
-    const input = await findByPlaceholderText(/Configured/);
+    const input = await findByPlaceholderText(/Saved/);
     await fireEvent.input(input, { target: { value: "sk-unsaved-key" } });
     await fireEvent.click(getByRole("button", { name: "Instrument" }));
 
@@ -69,10 +69,10 @@ describe("SettingsPanel recovery", () => {
       onKeyChange: vi.fn()
     });
 
-    await findByPlaceholderText(/Configured/);
+    await findByPlaceholderText(/Saved/);
     await fireEvent.click(getByRole("switch", { name: "Autostart: Off" }));
 
-    expect(await findByText("Save failed")).toBeTruthy();
+    expect(await findByText("Couldn't save")).toBeTruthy();
     expect(await findByRole("switch", { name: "Autostart: Off" })).toBeTruthy();
   });
 
@@ -106,6 +106,6 @@ describe("SettingsPanel recovery", () => {
     expect(onThemeChange).toHaveBeenCalledWith("classic");
     await waitFor(() => expect(onThemeChange).toHaveBeenLastCalledWith("instrument"));
     expect(onAlertsChange).toHaveBeenLastCalledWith(true);
-    expect(await findByText("Save failed")).toBeTruthy();
+    expect(await findByText("Couldn't save")).toBeTruthy();
   });
 });

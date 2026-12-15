@@ -42,16 +42,16 @@
     <span class="title">Shelf · {itemLabel}</span>
     <div class="head-actions">
       {#if confirming}
-        <span class="confirm-label">Clear all?</span>
+        <span class="confirm-label">Clear shelf?</span>
         <button type="button" class="danger" disabled={busy} onclick={confirmClear}>
-          Confirm clear
+          Clear shelf
         </button>
         <button type="button" class="text-btn" disabled={busy} onclick={() => (confirming = false)}>
           Cancel
         </button>
       {:else}
         <button type="button" class="text-btn" disabled={busy} onclick={() => (confirming = true)}>
-          Clear all
+          Clear shelf
         </button>
       {/if}
       <button
@@ -76,7 +76,7 @@
     {#if items.length === 0}
       <div class="empty">
         <span class="empty-title">Shelf is empty</span>
-        <span class="empty-sub">Drag files to the notch</span>
+        <span class="empty-sub">Drag files to the notch to add them.</span>
       </div>
     {:else}
       {#each items as item (item.uuid)}

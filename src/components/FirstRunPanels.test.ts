@@ -15,7 +15,7 @@ describe("first-run empty states", () => {
     });
 
     expect(getByPlaceholderText(/Type a note/)).toBeTruthy();
-    expect(queryByText("Dictate Note")).toBeNull();
+    expect(queryByText("Dictate a note")).toBeNull();
   });
 
   it("offers inline text capture instead of a voice reminder when voice is unavailable", () => {
@@ -27,6 +27,6 @@ describe("first-run empty states", () => {
     });
 
     expect(getByPlaceholderText(/Remind me/)).toBeTruthy();
-    expect(queryByText("Say a Reminder")).toBeNull();
+    expect(queryByText("Say a reminder")).toBeNull();
   });
 });

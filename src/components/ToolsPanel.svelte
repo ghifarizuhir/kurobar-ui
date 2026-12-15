@@ -16,7 +16,7 @@
     <span class="icon"><Icon name="sparkles-ai" size={15} /></span>
     <span class="texts">
       <span class="title">AI Usage</span>
-      <span class="sub">Quotas and active sessions</span>
+      <span class="sub">Usage limits and active sessions</span>
     </span>
     <span class="chevron" aria-hidden="true">›</span>
   </button>

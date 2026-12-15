@@ -49,7 +49,7 @@
       ? "Checking voice setup…"
       : hasOpenrouterKey
         ? "Ask me to save a note or set a reminder."
-        : "Voice needs an OpenRouter key. Add one, or type a note below."
+        : "Voice requires an OpenRouter key. Add one, or type a note below."
   );
 
   let unlistenVoice: (() => void) | null = null;
@@ -88,14 +88,14 @@
     } catch {
       botState = "idle";
       transcript = "";
-      voiceError = "Microphone unavailable — check your input device.";
+      voiceError = "Microphone unavailable. Check your audio input device.";
     }
   }
 
   async function stopAndSendAudio() {
     if (botState !== "listening") return;
     botState = "thinking";
-    transcript = "Processing voice…";
+    transcript = "Processing…";
     try {
       const res = await safeInvoke<VoiceReply>("voice_stop_and_send");
       if (res) {
@@ -107,7 +107,7 @@
         }
         if (res.action_taken === "empty_audio") {
           replyText = "";
-          transcript = "I couldn't hear that. Try again.";
+          transcript = "I couldn't hear you. Try again.";
           botState = "idle";
           return;
         }
@@ -209,7 +209,7 @@
           }}
         >
           <span class="dot blue"></span>
-          <span>Hold or Click to Talk</span>
+          <span>Hold or click to talk</span>
         </button>
         <button type="button" class="type-link" onclick={onTypeInstead}>
           Type a note
@@ -221,7 +221,7 @@
           onclick={() => void stopAndSendAudio()}
         >
           <span class="dot white"></span>
-          <span>Release / Send</span>
+          <span>Release to send</span>
         </button>
       {:else if botState === "thinking"}
         <button type="button" class="voice-pill" onclick={stopBargeIn}>
@@ -230,7 +230,7 @@
         </button>
       {:else if botState === "speaking"}
         <button type="button" class="voice-pill" onclick={stopBargeIn}>
-          <span>Stop (Barge-in)</span>
+          <span>Stop speaking</span>
         </button>
       {:else}
         <button type="button" class="voice-pill primary" onclick={() => speakTts(transcript)}>

@@ -52,7 +52,7 @@
       await safeInvoke("dismiss_reminder", { id });
       onRemindersChange(reminders.filter((r) => r.id !== id));
     } catch {
-      rowError = "Couldn't dismiss reminder.";
+      rowError = "Couldn't dismiss this reminder.";
       failedDismissId = id;
     } finally {
       removingId = null;
@@ -89,7 +89,7 @@
       onRemindersChange([...reminders, created]);
       composerText = "";
     } catch {
-      composerError = "Couldn't add reminder.";
+      composerError = "Couldn't add this reminder.";
     } finally {
       adding = false;
     }
@@ -102,7 +102,7 @@
       {reminders.length > 0 ? `REMINDERS · ${reminders.length} ACTIVE` : "REMINDERS · 0"}
     </span>
     {#if reminders.length > 0 && voiceAvailable}
-      <button type="button" class="agent-pill" onclick={onAskAgent} title="Ask Voice Agent to set a reminder">
+      <button type="button" class="agent-pill" onclick={onAskAgent} title="Ask Agent to set a reminder">
         <Icon name="mic" size={12} />
         <span>Ask Agent</span>
       </button>
@@ -119,7 +119,7 @@
     <input
       type="text"
       class="composer-input"
-      placeholder="Remind me… e.g. 20 min tea"
+      placeholder="Remind me… e.g. 20 min review"
       bind:value={composerText}
       onfocus={handleFocus}
       onblur={handleBlur}
@@ -157,13 +157,13 @@
     <div class="empty-card">
       <span class="empty-hint">
         {voiceAvailable
-          ? "No active reminders — type above or ask Agent."
-          : "No active reminders — type above."}
+          ? "No active reminders. Type above or ask Agent."
+          : "No active reminders. Type above to add one."}
       </span>
       {#if voiceAvailable}
         <button type="button" class="primary-cta" onclick={onAskAgent}>
           <Icon name="mic" size={12} />
-          <span>Say a Reminder</span>
+          <span>Say a reminder</span>
         </button>
       {/if}
     </div>

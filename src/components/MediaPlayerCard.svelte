@@ -43,8 +43,8 @@
         <Icon name="play" size={18} />
       </div>
       <div class="empty-copy">
-        <div class="title">No media playing</div>
-        <div class="artist">Play Spotify, YouTube, or any MPRIS player</div>
+        <div class="title">No media is playing</div>
+        <div class="artist">Start playback in Spotify, YouTube, or another media app.</div>
       </div>
     </div>
   {:else}
@@ -63,8 +63,8 @@
       </div>
       <div class="meta">
         <div class="title">{media.title}</div>
-        <div class="artist">{media.artist || "Unknown Artist"}</div>
-        <div class="app">{media.source_app || "Media"}</div>
+        <div class="artist">{media.artist || "Unknown artist"}</div>
+        <div class="app">{media.source_app || "Media app"}</div>
       </div>
     </div>
 

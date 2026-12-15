@@ -11,11 +11,11 @@
   let { fileCount, validation, error = "" }: Props = $props();
 
   const rejection = $derived(
-    error || (validation && !validation.ok ? validation.error ?? "This batch can't be added." : "")
+    error || (validation && !validation.ok ? validation.error ?? "These files can't be added." : "")
   );
   const subtitle = $derived(
     fileCount === 0
-      ? "Drop files to hold them"
+      ? "Drop files to add them to the shelf"
       : `Release to add ${fileCount} ${fileCount === 1 ? "file" : "files"}`
   );
 </script>
@@ -23,7 +23,7 @@
 <section class="drop-target" class:invalid={Boolean(rejection)} aria-label="Shelf drop target">
   <div class="inner">
     <span class="glyph"><Icon name="shelf" size={24} /></span>
-    <span class="title">Drop to hold</span>
+    <span class="title">Add to shelf</span>
     <span class="sub">{subtitle}</span>
     {#if rejection}
       <span class="reason">{rejection}</span>

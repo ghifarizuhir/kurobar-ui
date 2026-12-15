@@ -22,10 +22,10 @@
   let hasWorking = $derived(tools.some((t) => t.working));
   let headerTitle = $derived(
     hasCritical
-      ? "AI Usage · Quota Warning"
+      ? "AI Usage · Quota warning"
       : hasWorking
-        ? "AI Usage · Active Agent Running"
-        : "AI Usage · Quotas & Active Sessions"
+        ? "AI Usage · Session active"
+        : "AI Usage · Quotas and sessions"
   );
 
   function thresholdColor(pct: number): string {
@@ -53,7 +53,7 @@
 
   {#if tools.length === 0}
     <div class="empty-state">
-      No active AI quotas or sessions detected
+      No AI quotas or active sessions found.
     </div>
   {:else}
     <div class="tools-list">

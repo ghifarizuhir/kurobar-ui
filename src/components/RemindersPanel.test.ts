@@ -41,7 +41,7 @@ describe("RemindersPanel recovery", () => {
     onRemindersChange.mockClear();
     await fireEvent.click(getByRole("button", { name: "Dismiss reminder" }));
 
-    expect(await findByText("Couldn't dismiss reminder.")).toBeTruthy();
+    expect(await findByText("Couldn't dismiss this reminder.")).toBeTruthy();
     expect(onRemindersChange).not.toHaveBeenCalled();
   });
 });
