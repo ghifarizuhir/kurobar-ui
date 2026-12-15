@@ -31,7 +31,6 @@ export type {
   VolumeSnapshot
 } from "./components/StatusFooter.svelte";
 export { default as TaskBanner } from "./components/TaskBanner.svelte";
-export { default as ToolsPanel } from "./components/ToolsPanel.svelte";
 export { default as UsageRing } from "./components/UsageRing.svelte";
 export { default as VectorBot } from "./components/VectorBot.svelte";
 export type { BotState } from "./components/VectorBot.svelte";

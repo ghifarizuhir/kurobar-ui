@@ -6,13 +6,15 @@ import ExpandedHeader from "./ExpandedHeader.svelte";
 afterEach(cleanup);
 
 describe("ExpandedHeader", () => {
-  it("keeps three primary tools and routes overflow to the Tools panel", async () => {
+  it("keeps three primary tools and routes Hub directly from the toolbar", async () => {
     const onSelectTool = vi.fn();
+    const onOpenHub = vi.fn();
     const { getByRole, queryByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
       activeTool: "home",
-      onSelectTool
+      onSelectTool,
+      onOpenHub
     });
 
     for (const label of ["Agent", "Media", "Widgets"]) {
@@ -21,10 +23,12 @@ describe("ExpandedHeader", () => {
     expect(queryByRole("button", { name: "Notes" })).toBeNull();
     expect(queryByRole("button", { name: "Reminders" })).toBeNull();
     expect(queryByRole("button", { name: "Settings" })).toBeNull();
+    expect(queryByRole("button", { name: "More tools" })).toBeNull();
 
-    await fireEvent.click(getByRole("button", { name: "More tools" }));
+    await fireEvent.click(getByRole("button", { name: "Open Hub" }));
 
-    expect(onSelectTool).toHaveBeenCalledWith("more");
+    expect(onOpenHub).toHaveBeenCalledOnce();
+    expect(onSelectTool).not.toHaveBeenCalled();
   });
 
   it("routes the Widgets tab to the widgets tool", async () => {
@@ -41,7 +45,7 @@ describe("ExpandedHeader", () => {
     expect(onSelectTool).toHaveBeenCalledWith("widgets");
   });
 
-  it("uses the sixth toolbar slot as the overflow tab stop", () => {
+  it("uses the fourth toolbar slot as the Hub button", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
@@ -51,33 +55,20 @@ describe("ExpandedHeader", () => {
 
     const widgets = getByRole("button", { name: "Widgets" });
     expect(widgets.getAttribute("tabindex")).toBe("-1");
-    expect(getByRole("button", { name: "More tools" }).getAttribute("tabindex")).toBe("-1");
+    expect(getByRole("button", { name: "Open Hub" }).getAttribute("tabindex")).toBe("-1");
     expect(getByRole("button", { name: "Agent" }).getAttribute("tabindex")).toBe("0");
   });
 
-  it("focuses the overflow tab stop when an overflow tool is active", () => {
+  it("keeps the active tool as the toolbar tab stop", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "more",
+      activeTool: "widgets",
       onSelectTool: vi.fn()
     });
 
-    expect(getByRole("button", { name: "More tools" }).getAttribute("tabindex")).toBe("0");
-    expect(getByRole("button", { name: "Widgets" }).getAttribute("tabindex")).toBe("-1");
-  });
-
-  it("shows when the overflow tool is active", () => {
-    const { getByRole } = render(ExpandedHeader, {
-      clock: "18:59",
-      dateLabel: "Sun, Dec 13",
-      activeTool: "more",
-      onSelectTool: vi.fn()
-    });
-
-    const more = getByRole("button", { name: "More tools" });
-    expect(more.getAttribute("aria-pressed")).toBe("true");
-    expect(more.getAttribute("data-label")).toBe("More");
+    expect(getByRole("button", { name: "Widgets" }).getAttribute("tabindex")).toBe("0");
+    expect(getByRole("button", { name: "Open Hub" }).getAttribute("tabindex")).toBe("-1");
   });
 
   it("marks the active primary tool", () => {

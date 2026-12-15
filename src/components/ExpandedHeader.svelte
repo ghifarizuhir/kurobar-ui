@@ -4,18 +4,18 @@
   export type ActiveTool =
     | "home"
     | "media"
-    | "widgets"
-    | "more";
+    | "widgets";
 
   interface Props {
     clock: string;
     dateLabel: string;
     activeTool: ActiveTool;
     onSelectTool: (tool: ActiveTool) => void;
+    onOpenHub?: () => void;
     keyboardMode?: boolean;
   }
 
-  let { clock, dateLabel, activeTool, onSelectTool, keyboardMode = false }: Props = $props();
+  let { clock, dateLabel, activeTool, onSelectTool, onOpenHub, keyboardMode = false }: Props = $props();
 
   const primary: {
     id: "home" | "media" | "widgets";
@@ -30,13 +30,9 @@
   let navEl = $state<HTMLElement | null>(null);
   let focusIndex = $state(0);
 
-  let overflowActive = $derived(activeTool === "more");
-  let overflowIcon: IconName = "more";
-  let overflowLabel = "More";
-
   $effect(() => {
     const index = primary.findIndex((tool) => tool.id === activeTool);
-    focusIndex = index >= 0 ? index : primary.length;
+    focusIndex = index >= 0 ? index : 0;
   });
 
   $effect(() => {
@@ -101,16 +97,14 @@
 
     <button
       type="button"
-      class="icon-btn no-tooltip"
-      class:active={overflowActive}
-      aria-label="More tools"
-      aria-pressed={overflowActive}
-      data-label={overflowLabel}
+      class="icon-btn"
+      aria-label="Open Hub"
+      data-label="Open Hub"
       tabindex={focusIndex === primary.length ? 0 : -1}
       onfocus={() => (focusIndex = primary.length)}
-      onclick={() => pick("more")}
+      onclick={() => onOpenHub?.()}
     >
-      <Icon name={overflowIcon} size={15} />
+      <Icon name="hub" size={15} />
     </button>
   </div>
 </header>
@@ -203,10 +197,6 @@
   .icon-btn:hover::after {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
-  }
-
-  .icon-btn.no-tooltip::after {
-    content: none;
   }
 
   .icon-btn:focus-visible {
