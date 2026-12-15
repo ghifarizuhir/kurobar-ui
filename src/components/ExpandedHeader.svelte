@@ -6,7 +6,6 @@
     | "media"
     | "widgets"
     | "ai"
-    | "settings"
     | "more";
 
   interface Props {
@@ -33,13 +32,13 @@
   let focusIndex = $state(0);
 
   let overflowActive = $derived(
-    activeTool === "ai" || activeTool === "settings" || activeTool === "more"
+    activeTool === "ai" || activeTool === "more"
   );
   let overflowIcon = $derived<IconName>(
-    activeTool === "ai" ? "sparkles-ai" : activeTool === "settings" ? "settings" : "more"
+    activeTool === "ai" ? "sparkles-ai" : "more"
   );
   let overflowLabel = $derived(
-    activeTool === "ai" ? "AI Usage" : activeTool === "settings" ? "Settings" : "More"
+    activeTool === "ai" ? "AI Usage" : "More"
   );
 
   $effect(() => {

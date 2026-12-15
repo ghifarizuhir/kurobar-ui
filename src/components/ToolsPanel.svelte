@@ -2,7 +2,7 @@
   import Icon from "./Icon.svelte";
 
   interface Props {
-    onSelectTool: (tool: "ai" | "settings") => void;
+    onSelectTool: (tool: "ai") => void;
     onOpenHub: () => void;
   }
 
@@ -21,20 +21,11 @@
     <span class="chevron" aria-hidden="true">›</span>
   </button>
 
-  <button type="button" class="tool-row" onclick={() => onSelectTool("settings")}>
-    <span class="icon"><Icon name="settings" size={15} /></span>
-    <span class="texts">
-      <span class="title">Settings</span>
-      <span class="sub">Voice, theme, and alerts</span>
-    </span>
-    <span class="chevron" aria-hidden="true">›</span>
-  </button>
-
   <button type="button" class="tool-row" onclick={onOpenHub}>
     <span class="icon"><Icon name="hub" size={15} /></span>
     <span class="texts">
       <span class="title">Open Hub</span>
-      <span class="sub">Notes, reminders, and sync</span>
+      <span class="sub">Settings, notes, reminders, and sync</span>
     </span>
     <span class="chevron" aria-hidden="true">›</span>
   </button>

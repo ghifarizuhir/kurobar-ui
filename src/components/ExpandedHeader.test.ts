@@ -71,13 +71,13 @@ describe("ExpandedHeader", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "settings",
+      activeTool: "ai",
       onSelectTool: vi.fn()
     });
 
     const more = getByRole("button", { name: "More tools" });
     expect(more.getAttribute("aria-pressed")).toBe("true");
-    expect(more.getAttribute("data-label")).toBe("Settings");
+    expect(more.getAttribute("data-label")).toBe("AI Usage");
   });
 
   it("marks the active primary tool", () => {
