@@ -6,6 +6,7 @@
     | "media"
     | "notes"
     | "reminders"
+    | "widgets"
     | "ai"
     | "settings"
     | "more";
@@ -20,11 +21,16 @@
 
   let { clock, dateLabel, activeTool, onSelectTool, keyboardMode = false }: Props = $props();
 
-  const primary: { id: "home" | "media" | "notes" | "reminders"; icon: IconName; label: string }[] = [
+  const primary: {
+    id: "home" | "media" | "notes" | "reminders" | "widgets";
+    icon: IconName;
+    label: string;
+  }[] = [
     { id: "home", icon: "bot", label: "Agent" },
     { id: "media", icon: "music", label: "Media" },
     { id: "notes", icon: "notes", label: "Notes" },
-    { id: "reminders", icon: "bell-reminder", label: "Reminders" }
+    { id: "reminders", icon: "bell-reminder", label: "Reminders" },
+    { id: "widgets", icon: "widgets", label: "Widgets" }
   ];
 
   let navEl = $state<HTMLElement | null>(null);
@@ -42,7 +48,7 @@
 
   $effect(() => {
     const index = primary.findIndex((tool) => tool.id === activeTool);
-    focusIndex = index >= 0 ? index : 4;
+    focusIndex = index >= 0 ? index : primary.length;
   });
 
   $effect(() => {
@@ -112,8 +118,8 @@
       aria-label="More tools"
       aria-pressed={overflowActive}
       data-label={overflowLabel}
-      tabindex={focusIndex === 4 ? 0 : -1}
-      onfocus={() => (focusIndex = 4)}
+      tabindex={focusIndex === primary.length ? 0 : -1}
+      onfocus={() => (focusIndex = primary.length)}
       onclick={() => pick("more")}
     >
       <Icon name={overflowIcon} size={15} />

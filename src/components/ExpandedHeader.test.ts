@@ -6,7 +6,7 @@ import ExpandedHeader from "./ExpandedHeader.svelte";
 afterEach(cleanup);
 
 describe("ExpandedHeader", () => {
-  it("keeps four primary tools and routes overflow to the Tools panel", async () => {
+  it("keeps five primary tools and routes overflow to the Tools panel", async () => {
     const onSelectTool = vi.fn();
     const { getByRole, queryByRole } = render(ExpandedHeader, {
       clock: "18:59",
@@ -15,7 +15,7 @@ describe("ExpandedHeader", () => {
       onSelectTool
     });
 
-    for (const label of ["Agent", "Media", "Notes", "Reminders"]) {
+    for (const label of ["Agent", "Media", "Notes", "Reminders", "Widgets"]) {
       expect(getByRole("button", { name: label })).toBeTruthy();
     }
     expect(queryByRole("button", { name: "Settings" })).toBeNull();
@@ -23,6 +23,46 @@ describe("ExpandedHeader", () => {
     await fireEvent.click(getByRole("button", { name: "More tools" }));
 
     expect(onSelectTool).toHaveBeenCalledWith("more");
+  });
+
+  it("routes the Widgets tab to the widgets tool", async () => {
+    const onSelectTool = vi.fn();
+    const { getByRole } = render(ExpandedHeader, {
+      clock: "18:59",
+      dateLabel: "Sun, Dec 13",
+      activeTool: "home",
+      onSelectTool
+    });
+
+    await fireEvent.click(getByRole("button", { name: "Widgets" }));
+
+    expect(onSelectTool).toHaveBeenCalledWith("widgets");
+  });
+
+  it("uses the sixth toolbar slot as the overflow tab stop", () => {
+    const { getByRole } = render(ExpandedHeader, {
+      clock: "18:59",
+      dateLabel: "Sun, Dec 13",
+      activeTool: "home",
+      onSelectTool: vi.fn()
+    });
+
+    const widgets = getByRole("button", { name: "Widgets" });
+    expect(widgets.getAttribute("tabindex")).toBe("-1");
+    expect(getByRole("button", { name: "More tools" }).getAttribute("tabindex")).toBe("-1");
+    expect(getByRole("button", { name: "Agent" }).getAttribute("tabindex")).toBe("0");
+  });
+
+  it("focuses the overflow tab stop when an overflow tool is active", () => {
+    const { getByRole } = render(ExpandedHeader, {
+      clock: "18:59",
+      dateLabel: "Sun, Dec 13",
+      activeTool: "more",
+      onSelectTool: vi.fn()
+    });
+
+    expect(getByRole("button", { name: "More tools" }).getAttribute("tabindex")).toBe("0");
+    expect(getByRole("button", { name: "Widgets" }).getAttribute("tabindex")).toBe("-1");
   });
 
   it("shows which overflow tool is active", () => {

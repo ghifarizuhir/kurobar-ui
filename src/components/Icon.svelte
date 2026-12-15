@@ -32,6 +32,16 @@
   import fileSvg from "../assets/icons/file.svg?raw";
   import imageSvg from "../assets/icons/image.svg?raw";
   import exportSvg from "../assets/icons/export.svg?raw";
+  import widgetsSvg from "../assets/icons/widgets.svg?raw";
+  import prayerSvg from "../assets/icons/prayer.svg?raw";
+  import sunSvg from "../assets/icons/sun.svg?raw";
+  import cloudSunSvg from "../assets/icons/cloud-sun.svg?raw";
+  import cloudSvg from "../assets/icons/cloud.svg?raw";
+  import rainSvg from "../assets/icons/rain.svg?raw";
+  import snowSvg from "../assets/icons/snow.svg?raw";
+  import stormSvg from "../assets/icons/storm.svg?raw";
+  import clockWorldSvg from "../assets/icons/clock-world.svg?raw";
+  import cpuSvg from "../assets/icons/cpu.svg?raw";
 
   const ICONS = {
     play: playSvg,
@@ -67,6 +77,16 @@
     file: fileSvg,
     image: imageSvg,
     export: exportSvg,
+    widgets: widgetsSvg,
+    prayer: prayerSvg,
+    sun: sunSvg,
+    "cloud-sun": cloudSunSvg,
+    cloud: cloudSvg,
+    rain: rainSvg,
+    snow: snowSvg,
+    storm: stormSvg,
+    "clock-world": clockWorldSvg,
+    cpu: cpuSvg,
   } as const;
 
   export type IconName = keyof typeof ICONS;

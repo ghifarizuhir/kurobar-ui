@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import {
+  PENDING_GLANCE_TTL_MS,
+  clampWidgetIndex,
+  dayOffsetLabel,
+  defaultWidgetsConfig,
+  formatTemperature,
+  glanceActionForState,
+  widgetLabel
+} from "./widgets";
+
+describe("widget helpers", () => {
+  it("labels every widget", () => {
+    expect(widgetLabel("prayer")).toBe("Prayer times");
+    expect(widgetLabel("weather")).toBe("Weather");
+    expect(widgetLabel("hijri")).toBe("Hijri date");
+    expect(widgetLabel("ai_usage")).toBe("AI usage");
+    expect(widgetLabel("world_clock")).toBe("World clock");
+    expect(widgetLabel("system")).toBe("System monitor");
+  });
+
+  it("clamps the focused card index", () => {
+    expect(clampWidgetIndex(-1, 3)).toBe(0);
+    expect(clampWidgetIndex(5, 3)).toBe(2);
+    expect(clampWidgetIndex(1, 0)).toBe(0);
+  });
+
+  it("formats temperatures and day offsets", () => {
+    expect(formatTemperature(28.4)).toBe("28°");
+    expect(formatTemperature(-1.6)).toBe("-2°");
+    expect(dayOffsetLabel(1)).toBe("+1d");
+    expect(dayOffsetLabel(-1)).toBe("-1d");
+    expect(dayOffsetLabel(0)).toBe("");
+  });
+
+  it("decides how to show a glance for each notch state", () => {
+    for (const state of ["idle", "media", "mini"] as const) {
+      expect(glanceActionForState(state)).toBe("show");
+    }
+    for (const state of ["peek", "volume"] as const) {
+      expect(glanceActionForState(state)).toBe("hold");
+    }
+    for (const state of ["expanded", "task", "capture", "shelf"] as const) {
+      expect(glanceActionForState(state)).toBe("drop");
+    }
+    expect(PENDING_GLANCE_TTL_MS).toBe(60_000);
+  });
+
+  it("provides the default widget configuration", () => {
+    expect(defaultWidgetsConfig()).toEqual({
+      enabled: {
+        prayer: false,
+        weather: true,
+        hijri: false,
+        ai_usage: true,
+        world_clock: false,
+        system: false
+      },
+      location: null,
+      prayer_method: "kemenag",
+      prayer_lead_minutes: 15,
+      weather_glances: true,
+      quiet_hours: { enabled: true, start: "22:00", end: "06:00" },
+      world_clocks: []
+    });
+  });
+});
