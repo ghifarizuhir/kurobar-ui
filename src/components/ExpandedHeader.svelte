@@ -5,7 +5,6 @@
     | "home"
     | "media"
     | "widgets"
-    | "ai"
     | "more";
 
   interface Props {
@@ -31,15 +30,9 @@
   let navEl = $state<HTMLElement | null>(null);
   let focusIndex = $state(0);
 
-  let overflowActive = $derived(
-    activeTool === "ai" || activeTool === "more"
-  );
-  let overflowIcon = $derived<IconName>(
-    activeTool === "ai" ? "sparkles-ai" : "more"
-  );
-  let overflowLabel = $derived(
-    activeTool === "ai" ? "AI Usage" : "More"
-  );
+  let overflowActive = $derived(activeTool === "more");
+  let overflowIcon: IconName = "more";
+  let overflowLabel = "More";
 
   $effect(() => {
     const index = primary.findIndex((tool) => tool.id === activeTool);

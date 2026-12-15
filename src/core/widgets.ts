@@ -1,6 +1,15 @@
-import type { AiToolQuota } from "../components/AiUsagePanel.svelte";
 import type { IconName } from "../components/Icon.svelte";
 import type { NotchState } from "./types";
+
+export interface AiToolQuota {
+  id: string;
+  name: string;
+  short_mark: string;
+  used_percent: number;
+  reset_label: string;
+  working: boolean;
+  level: string;
+}
 
 export type WidgetId =
   | "prayer"

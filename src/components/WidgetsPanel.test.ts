@@ -216,7 +216,7 @@ describe("WidgetsPanel", () => {
       onManage: vi.fn()
     });
     expect(ai.getByText("Claude")).toBeTruthy();
-    expect(ai.getByText("38%")).toBeTruthy();
+    expect(ai.getByText("38% · Resets in 2h")).toBeTruthy();
     cleanup();
 
     const emptyAi = render(WidgetsPanel, {

@@ -2,24 +2,14 @@
   import Icon from "./Icon.svelte";
 
   interface Props {
-    onSelectTool: (tool: "ai") => void;
     onOpenHub: () => void;
   }
 
-  let { onSelectTool, onOpenHub }: Props = $props();
+  let { onOpenHub }: Props = $props();
 </script>
 
 <section class="tools-panel" aria-label="More tools">
   <span class="caption">MORE</span>
-
-  <button type="button" class="tool-row" onclick={() => onSelectTool("ai")}>
-    <span class="icon"><Icon name="sparkles-ai" size={15} /></span>
-    <span class="texts">
-      <span class="title">AI Usage</span>
-      <span class="sub">Usage limits and active sessions</span>
-    </span>
-    <span class="chevron" aria-hidden="true">›</span>
-  </button>
 
   <button type="button" class="tool-row" onclick={onOpenHub}>
     <span class="icon"><Icon name="hub" size={15} /></span>

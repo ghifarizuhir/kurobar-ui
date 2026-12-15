@@ -1,5 +1,4 @@
-export { default as AiUsagePanel } from "./components/AiUsagePanel.svelte";
-export type { AiToolQuota } from "./components/AiUsagePanel.svelte";
+export type { AiToolQuota } from "./core/widgets";
 export { default as BatteryGlyph } from "./components/BatteryGlyph.svelte";
 export { default as CaptureOverlay } from "./components/CaptureOverlay.svelte";
 export { default as CapturePreview } from "./components/CapturePreview.svelte";

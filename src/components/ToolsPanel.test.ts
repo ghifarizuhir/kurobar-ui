@@ -6,17 +6,14 @@ import ToolsPanel from "./ToolsPanel.svelte";
 afterEach(cleanup);
 
 describe("ToolsPanel", () => {
-  it("routes to AI Usage and Open Hub", async () => {
-    const onSelectTool = vi.fn();
+  it("routes to Open Hub without AI Usage or Settings rows", async () => {
     const onOpenHub = vi.fn();
-    const { getByRole, queryByRole } = render(ToolsPanel, { onSelectTool, onOpenHub });
+    const { getByRole, queryByRole } = render(ToolsPanel, { onOpenHub });
 
     expect(queryByRole("button", { name: /^Settings/ })).toBeNull();
-    await fireEvent.click(getByRole("button", { name: /AI Usage/ }));
+    expect(queryByRole("button", { name: /^AI Usage/ })).toBeNull();
     await fireEvent.click(getByRole("button", { name: /Open Hub/ }));
 
-    expect(onSelectTool).toHaveBeenCalledOnce();
-    expect(onSelectTool).toHaveBeenCalledWith("ai");
     expect(onOpenHub).toHaveBeenCalledOnce();
   });
 });

@@ -8,8 +8,7 @@
     type WidgetCard,
     type WidgetId
   } from "../core/widgets";
-  import Icon from "./Icon.svelte";
-  import UsageRing from "./UsageRing.svelte";
+  import Icon, { type IconName } from "./Icon.svelte";
 
   interface Props {
     cards: WidgetCard[];
@@ -48,6 +47,22 @@
 
   function clampPercent(value: number): number {
     return Math.min(100, Math.max(0, value));
+  }
+
+  function thresholdColor(pct: number): string {
+    if (pct >= 70) return "var(--ring-critical)";
+    if (pct >= 50) return "var(--ring-watch)";
+    return "var(--ring-ample)";
+  }
+
+  function providerIcon(tool: { id: string; name: string }): IconName {
+    const key = `${tool.id} ${tool.name}`.toLowerCase();
+    if (key.includes("claude") || key.includes("anthropic")) return "ai-claude";
+    if (key.includes("codex") || key.includes("openai") || key.includes("gpt")) return "ai-openai";
+    if (key.includes("gemini") || key.includes("agy") || key.includes("google")) return "ai-gemini";
+    if (key.includes("openrouter")) return "ai-openrouter";
+    if (key.includes("cursor")) return "ai-cursor";
+    return "sparkles-ai";
   }
 </script>
 
@@ -183,15 +198,30 @@
         {:else}
           <div class="ai-list">
             {#each activeCard.tools as tool (tool.id)}
-              <div class="ai-row">
-                <UsageRing
-                  percent={tool.used_percent}
-                  size={18}
-                  mark={tool.short_mark}
-                  working={tool.working}
-                />
-                <span class="ai-name">{tool.name}</span>
-                <span class="pct tnum">{tool.used_percent}%</span>
+              <div
+                class="ai-row"
+                class:critical={tool.used_percent >= 70}
+                class:working={tool.working && tool.used_percent < 70}
+              >
+                <div class="ai-left">
+                  <span class="ai-icon">
+                    <Icon name={providerIcon(tool)} size={15} />
+                  </span>
+                  <span class="ai-name">{tool.name}</span>
+                  {#if tool.working}
+                    <span class="live-dot" title="Live session" aria-label="Live"></span>
+                  {/if}
+                </div>
+                <div class="ai-bar-track" aria-hidden="true">
+                  <div
+                    class="ai-bar-fill"
+                    style:width={`${clampPercent(tool.used_percent)}%`}
+                    style:background={thresholdColor(tool.used_percent)}
+                  ></div>
+                </div>
+                <span class="ai-quota tnum" style:color={thresholdColor(tool.used_percent)}>
+                  {tool.used_percent}% · {tool.reset_label}
+                </span>
               </div>
             {/each}
           </div>
@@ -514,8 +544,7 @@
     overflow: hidden;
   }
 
-  .clock-row,
-  .ai-row {
+  .clock-row {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -523,11 +552,49 @@
     min-width: 0;
   }
 
+  .ai-row {
+    width: 100%;
+    min-height: 32px;
+    background: var(--surface-card);
+    border-radius: 10px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ai-row.working {
+    border: 1px solid rgba(0, 255, 136, 0.33);
+  }
+
+  .ai-row.critical {
+    background: rgba(255, 63, 0, 0.12);
+    border: 1px solid rgba(255, 63, 0, 0.4);
+  }
+
+  .ai-left {
+    width: 132px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .ai-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+
   .clock-label,
   .ai-name {
     color: var(--ink-primary);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     flex: 1;
     min-width: 0;
     white-space: nowrap;
@@ -535,8 +602,40 @@
     text-overflow: ellipsis;
   }
 
-  .clock-time,
-  .pct {
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ring-ample);
+    flex-shrink: 0;
+  }
+
+  .ai-bar-track {
+    flex: 1;
+    min-width: 60px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-card-strong);
+    overflow: hidden;
+  }
+
+  .ai-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 200ms ease;
+  }
+
+  .ai-quota {
+    min-width: 90px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .clock-time {
     color: var(--ink-primary);
     font-weight: 600;
   }

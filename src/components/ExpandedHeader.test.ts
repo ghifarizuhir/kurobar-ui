@@ -67,17 +67,17 @@ describe("ExpandedHeader", () => {
     expect(getByRole("button", { name: "Widgets" }).getAttribute("tabindex")).toBe("-1");
   });
 
-  it("shows which overflow tool is active", () => {
+  it("shows when the overflow tool is active", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "ai",
+      activeTool: "more",
       onSelectTool: vi.fn()
     });
 
     const more = getByRole("button", { name: "More tools" });
     expect(more.getAttribute("aria-pressed")).toBe("true");
-    expect(more.getAttribute("data-label")).toBe("AI Usage");
+    expect(more.getAttribute("data-label")).toBe("More");
   });
 
   it("marks the active primary tool", () => {
