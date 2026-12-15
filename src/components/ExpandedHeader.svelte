@@ -12,10 +12,27 @@
     activeTool: ActiveTool;
     onSelectTool: (tool: ActiveTool) => void;
     onOpenHub?: () => void;
+    shelfCount?: number;
+    onOpenShelf?: () => void;
     keyboardMode?: boolean;
   }
 
-  let { clock, dateLabel, activeTool, onSelectTool, onOpenHub, keyboardMode = false }: Props = $props();
+  let {
+    clock,
+    dateLabel,
+    activeTool,
+    onSelectTool,
+    onOpenHub,
+    shelfCount = 0,
+    onOpenShelf,
+    keyboardMode = false,
+  }: Props = $props();
+
+  const shelfLabel = $derived(
+    shelfCount > 0
+      ? `Open shelf, ${shelfCount} ${shelfCount === 1 ? "item" : "items"}`
+      : "Open shelf"
+  );
 
   const primary: {
     id: "home" | "media" | "widgets";
@@ -98,10 +115,27 @@
     <button
       type="button"
       class="icon-btn"
-      aria-label="Open Hub"
-      data-label="Open Hub"
+      aria-label={shelfLabel}
+      data-label="Shelf"
       tabindex={focusIndex === primary.length ? 0 : -1}
       onfocus={() => (focusIndex = primary.length)}
+      onclick={() => onOpenShelf?.()}
+    >
+      <Icon name="shelf" size={15} />
+      {#if shelfCount > 0}
+        <span class="shelf-count tnum" aria-hidden="true">
+          {shelfCount > 9 ? "9+" : shelfCount}
+        </span>
+      {/if}
+    </button>
+
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Open Hub"
+      data-label="Open Hub"
+      tabindex={focusIndex === primary.length + 1 ? 0 : -1}
+      onfocus={() => (focusIndex = primary.length + 1)}
       onclick={() => onOpenHub?.()}
     >
       <Icon name="hub" size={15} />
@@ -202,5 +236,22 @@
   .icon-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .shelf-count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    min-width: 12px;
+    height: 12px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: var(--accent-fill);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 12px;
+    text-align: center;
+    pointer-events: none;
   }
 </style>

@@ -108,9 +108,11 @@
     }
   }
 
-  function handleMouseEnter() {
+  function handleMouseEnter(event?: MouseEvent) {
     clearTimers();
     if (notchState === "task" || isUtilityState(notchState)) return;
+    const target = event?.target;
+    if (target instanceof Element && target.closest(".shelf-badge")) return;
     if (notchState !== "expanded") {
       const delay = notchState === "mini" ? MINI_HOVER_OPEN_MS : HOVER_OPEN_MS;
       hoverTimer = setTimeout(() => {
@@ -118,6 +120,24 @@
       }, delay);
     } else {
       onStateChange("expanded");
+    }
+  }
+
+  function handleMouseOver(event: MouseEvent) {
+    if (notchState === "task" || isUtilityState(notchState) || notchState === "expanded") return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(".shelf-badge")) {
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      return;
+    }
+    if (!hoverTimer) {
+      const delay = notchState === "mini" ? MINI_HOVER_OPEN_MS : HOVER_OPEN_MS;
+      hoverTimer = setTimeout(() => {
+        onStateChange("expanded");
+      }, delay);
     }
   }
 
@@ -171,6 +191,7 @@
     class="notch-anchor"
     role="presentation"
     onmouseenter={handleMouseEnter}
+    onmousemove={handleMouseOver}
     onmouseleave={handleMouseLeave}
     onclick={handleClick}
   >

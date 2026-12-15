@@ -13,6 +13,8 @@
     activeTool: ActiveTool;
     onSelectTool: (tool: ActiveTool) => void;
     onOpenHub?: () => void;
+    shelfCount?: number;
+    onOpenShelf?: () => void;
     keyboardMode?: boolean;
     battery: BatterySnapshot;
     bluetooth: BluetoothDevice[];
@@ -30,6 +32,8 @@
     activeTool,
     onSelectTool,
     onOpenHub,
+    shelfCount = 0,
+    onOpenShelf,
     keyboardMode = false,
     battery,
     bluetooth,
@@ -44,7 +48,16 @@
 
 <div class="expanded-shell" class:collapsing>
   <div class="shell-chrome header-chrome">
-    <ExpandedHeader {clock} {dateLabel} {activeTool} {onSelectTool} {onOpenHub} {keyboardMode} />
+    <ExpandedHeader
+      {clock}
+      {dateLabel}
+      {activeTool}
+      {onSelectTool}
+      {onOpenHub}
+      {shelfCount}
+      {onOpenShelf}
+      {keyboardMode}
+    />
   </div>
 
   <div class="main-stage">
