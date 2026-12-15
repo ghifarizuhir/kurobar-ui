@@ -47,15 +47,17 @@ describe("WidgetsPanel", () => {
   });
 
   it("renders prayer details and the setup state", () => {
-    const { getByText, queryByText } = render(WidgetsPanel, {
+    const { getAllByText, getByText, queryByText } = render(WidgetsPanel, {
       cards: [prayer],
       onManage: vi.fn()
     });
-    expect(getByText("Maghrib 18:02")).toBeTruthy();
+    expect(getByText("NEXT PRAYER")).toBeTruthy();
+    expect(getAllByText("Maghrib").length).toBeGreaterThanOrEqual(1);
+    expect(getAllByText("18:02").length).toBeGreaterThanOrEqual(1);
     expect(getByText("in 20m")).toBeTruthy();
     expect(getByText("04:08")).toBeTruthy();
     expect(getByText("19:18")).toBeTruthy();
-    expect(getByText("Jakarta")).toBeTruthy();
+    expect(getByText(/Jakarta/)).toBeTruthy();
 
     cleanup();
     const setup = render(WidgetsPanel, {
@@ -231,7 +233,7 @@ describe("WidgetsPanel", () => {
     });
     const section = container.querySelector(".widgets-panel") as HTMLElement;
     expect(section).toBeTruthy();
-    expect(getByText("Maghrib 18:02")).toBeTruthy();
+    expect(getByText("NEXT PRAYER")).toBeTruthy();
 
     await fireEvent.click(getByRole("button", { name: "Show Weather" }));
     expect(getByText("Partly cloudy")).toBeTruthy();
@@ -240,7 +242,7 @@ describe("WidgetsPanel", () => {
     expect(getByText("Partly cloudy")).toBeTruthy();
 
     await fireEvent.keyDown(section, { key: "ArrowLeft" });
-    expect(getByText("Maghrib 18:02")).toBeTruthy();
+    expect(getByText("NEXT PRAYER")).toBeTruthy();
   });
 
   it("clamps the index when cards shrink", async () => {
@@ -253,7 +255,7 @@ describe("WidgetsPanel", () => {
     expect(getByText("Partly cloudy")).toBeTruthy();
 
     await rerender({ cards: [prayer], onManage: vi.fn() });
-    expect(getByText("Maghrib 18:02")).toBeTruthy();
+    expect(getByText("NEXT PRAYER")).toBeTruthy();
   });
 
   it("makes the panel focusable so arrow keys work with one card", async () => {
@@ -266,7 +268,7 @@ describe("WidgetsPanel", () => {
     section.focus();
     expect(document.activeElement).toBe(section);
     await fireEvent.keyDown(section, { key: "ArrowRight" });
-    expect(getByText("Maghrib 18:02")).toBeTruthy();
+    expect(getByText("NEXT PRAYER")).toBeTruthy();
   });
 
   it("moves focus to the panel before arrow navigation with two cards", async () => {

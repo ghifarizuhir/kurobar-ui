@@ -62,25 +62,46 @@
     <div class="widget-stage">
       {#if activeCard.id === "prayer"}
         {#if activeCard.available && activeCard.next}
-          <div class="top-row">
-            <span class="title tnum">{activeCard.next.name} {activeCard.next.time}</span>
-            <span class="badge tnum">in {activeCard.next.in_minutes}m</span>
-          </div>
-          <div class="times">
-            {#each activeCard.times as time (time.name)}
-              <span class="time-item">
-                <span class="time-name">{time.name}</span>
-                <span class="tnum">{time.time}</span>
-              </span>
-            {/each}
-          </div>
-          <div class="meta-row">
-            {#if activeCard.location_label}
-              <span>{activeCard.location_label}</span>
-            {/if}
-            {#if activeCard.date_label}
-              <span>{activeCard.date_label}</span>
-            {/if}
+          {@const ringR = 46}
+          {@const ringC = 2 * Math.PI * ringR}
+          {@const progress = Math.max(0.08, Math.min(1, 1 - activeCard.next.in_minutes / 360))}
+          <div class="prayer-layout">
+            <div class="prayer-ring">
+              <svg class="ring-svg" viewBox="0 0 102 102" aria-hidden="true">
+                <circle cx="51" cy="51" r={ringR} class="ring-track" />
+                <circle
+                  cx="51"
+                  cy="51"
+                  r={ringR}
+                  class="ring-arc"
+                  stroke-dasharray={ringC}
+                  stroke-dashoffset={ringC * (1 - progress)}
+                />
+              </svg>
+              <div class="ring-center">
+                <span class="next-label">NEXT PRAYER</span>
+                <span class="next-name">{activeCard.next.name}</span>
+                <span class="next-in tnum">in {activeCard.next.in_minutes}m</span>
+                <span class="next-time tnum">{activeCard.next.time}</span>
+              </div>
+            </div>
+
+            <div class="prayer-schedule">
+              <div class="schedule-head">
+                <span class="schedule-meta">
+                  {[activeCard.date_label, activeCard.location_label].filter(Boolean).join(" · ")}
+                </span>
+                <span class="schedule-col">Adhan</span>
+              </div>
+              <div class="schedule-rows">
+                {#each activeCard.times as time (time.name)}
+                  <div class="schedule-row" class:active={time.name === activeCard.next.name}>
+                    <span class="prayer-row-name">{time.name}</span>
+                    <span class="prayer-row-time tnum">{time.time}</span>
+                  </div>
+                {/each}
+              </div>
+            </div>
           </div>
         {:else if !activeCard.location_label}
           <div class="message">Set location in Hub</div>
@@ -225,10 +246,10 @@
   .widget-stage {
     flex: 1;
     min-height: 0;
-    padding: 10px 12px;
+    padding: 4px 6px;
     border-radius: 14px;
-    background: var(--surface-card);
-    border: 1px solid var(--hairline);
+    background: transparent;
+    border: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -236,16 +257,144 @@
     overflow: hidden;
   }
 
-  .top-row,
+  .prayer-layout {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .prayer-ring {
+    position: relative;
+    width: 102px;
+    height: 102px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: rgba(52, 211, 153, 0.2);
+    stroke-width: 3.5;
+  }
+
+  .ring-arc {
+    fill: none;
+    stroke: #34d399;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .ring-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    text-align: center;
+  }
+
+  .next-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #6ee7b7;
+  }
+
+  .next-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink-primary);
+  }
+
+  .next-in {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink-primary);
+  }
+
+  .next-time {
+    font-size: 11px;
+    font-weight: 600;
+    color: #d1fae5;
+  }
+
+  .prayer-schedule {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .schedule-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 10px;
+    color: #a7f3d0;
+  }
+
+  .schedule-meta {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .schedule-col {
+    flex-shrink: 0;
+  }
+
+  .schedule-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .schedule-row {
+    height: 17px;
+    padding: 0 8px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-dim);
+  }
+
+  .schedule-row.active {
+    background: rgba(24, 58, 44, 0.85);
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .schedule-row.active .prayer-row-time {
+    color: #4ade80;
+  }
+
+  .prayer-row-time {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
   .meta-row,
   .meter-head {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-
-  .top-row {
-    justify-content: space-between;
   }
 
   .title {
@@ -260,7 +409,6 @@
 
   .sub,
   .meta-row,
-  .time-name,
   .ai-name,
   .clock-label,
   .empty-sub {
@@ -287,35 +435,6 @@
 
   .tnum {
     font-variant-numeric: tabular-nums;
-  }
-
-  .badge {
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--surface-card-strong);
-    color: var(--ink-primary);
-    font-size: 11px;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .times {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-
-  .time-item {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    font-size: 11px;
-    min-width: 0;
-  }
-
-  .time-item .tnum {
-    color: var(--ink-primary);
-    font-weight: 600;
   }
 
   .message,

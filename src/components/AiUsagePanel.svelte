@@ -1,6 +1,5 @@
 <script lang="ts">
-  import type { IconName } from "./Icon.svelte";
-  import UsageRing from "./UsageRing.svelte";
+  import Icon, { type IconName } from "./Icon.svelte";
 
   export interface AiToolQuota {
     id: string;
@@ -64,17 +63,20 @@
           class:working={tool.working && tool.used_percent < 70}
         >
           <div class="row-left">
-            <UsageRing
-              percent={tool.used_percent}
-              size={24}
-              mark={tool.short_mark}
-              icon={providerIcon(tool)}
-              working={tool.working}
-            />
+            <span class="provider-icon">
+              <Icon name={providerIcon(tool)} size={15} />
+            </span>
             <span class="name">{tool.name}</span>
             {#if tool.working}
-              <span class="live-badge">Live</span>
+              <span class="live-dot" title="Live session" aria-label="Live"></span>
             {/if}
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div
+              class="bar-fill"
+              style:width={`${Math.min(100, Math.max(0, tool.used_percent))}%`}
+              style:background={thresholdColor(tool.used_percent)}
+            ></div>
           </div>
           <span class="quota tnum" style:color={thresholdColor(tool.used_percent)}>
             {tool.used_percent}% · {tool.reset_label}
@@ -156,14 +158,24 @@
   }
 
   .row-left {
+    width: 140px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
   }
 
+  .provider-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+
   .name {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--ink-primary);
     white-space: nowrap;
@@ -171,20 +183,35 @@
     text-overflow: ellipsis;
   }
 
-  .live-badge {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ring-ample);
-    background: rgba(0, 255, 136, 0.15);
-    padding: 2px 8px;
-    border-radius: 999px;
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ring-ample);
     flex-shrink: 0;
   }
 
+  .bar-track {
+    flex: 1;
+    min-width: 60px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-card-strong);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 200ms ease;
+  }
+
   .quota {
+    min-width: 96px;
+    text-align: right;
     font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 11px;
+    font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
   }
