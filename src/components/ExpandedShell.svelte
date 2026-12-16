@@ -89,9 +89,11 @@
   }
 
   .main-stage {
-    height: 140px;
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
     animation: content-rise 160ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
   }
 

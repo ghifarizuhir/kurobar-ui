@@ -136,8 +136,8 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding-top: 2px;
+    justify-content: center;
+    gap: 18px;
   }
 
   .empty-media {
