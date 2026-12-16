@@ -5,6 +5,7 @@
     dayOffsetLabel,
     formatTemperature,
     widgetLabel,
+    type PomodoroAction,
     type PrayerTime,
     type WidgetCard,
     type WidgetId
@@ -14,10 +15,11 @@
   interface Props {
     cards: WidgetCard[];
     onManage: () => void;
+    onPomodoroAction?: (action: PomodoroAction) => void;
     onActiveCardChange?: (id: WidgetId | null) => void;
   }
 
-  let { cards, onManage, onActiveCardChange }: Props = $props();
+  let { cards, onManage, onPomodoroAction, onActiveCardChange }: Props = $props();
 
   let index = $state(0);
   let currentIndex = $derived(clampWidgetIndex(index, cards.length));
@@ -101,6 +103,41 @@
     if (chipIndex === nextIdx) return "next";
     return "upcoming";
   }
+  let footballIndex = $state(0);
+  let stocksIndex = $state(0);
+
+  function subCount(card: WidgetCard | null): number {
+    if (!card) return 0;
+    if (card.id === "football") return card.matches.length;
+    if (card.id === "stocks") return card.quotes.length;
+    return 0;
+  }
+
+  function handleWheel(event: WheelEvent) {
+    const count = subCount(activeCard);
+    if (count <= 1 || !activeCard) return;
+    event.preventDefault();
+    const dir = event.deltaY > 0 || event.deltaX > 0 ? 1 : -1;
+    if (activeCard.id === "football") {
+      footballIndex = (footballIndex + dir + count) % count;
+    } else if (activeCard.id === "stocks") {
+      stocksIndex = (stocksIndex + dir + count) % count;
+    }
+  }
+
+  function sparklinePath(values: number[], w = 160, h = 32): string {
+    if (values.length < 2) return "";
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min || 1;
+    return values
+      .map((v, i) => {
+        const x = (i / (values.length - 1)) * w;
+        const y = h - 2 - ((v - min) / span) * (h - 4);
+        return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      })
+      .join(" ");
+  }
 </script>
 
 <div
@@ -109,6 +146,7 @@
   role="tablist"
   tabindex="0"
   onkeydown={handleKey}
+  onwheel={handleWheel}
 >
   {#if !activeCard}
     <div class="empty-state">
@@ -227,15 +265,182 @@
           {:else}
             <div class="message">{activeCard.error ?? "Weather unavailable"}</div>
           {/if}
-        {:else if activeCard.id === "hijri"}
-          <div class="hijri">
-            <span class="hijri-day tnum">{activeCard.day}</span>
-            <div class="hijri-text">
-              <span class="hijri-title">
-                <span>{activeCard.month}</span>
-                <span class="tnum">{activeCard.year}</span>
+        {:else if activeCard.id === "football"}
+          {#if activeCard.matches.length === 0}
+            <div class="message">{activeCard.error ?? "No matches found"}</div>
+          {:else}
+            {@const idx = clampWidgetIndex(footballIndex, activeCard.matches.length)}
+            {@const match = activeCard.matches[idx]}
+            <div class="single-widget">
+              <div class="single-head">
+                <span class="league-status" class:live={match.status === "live"}>
+                  {match.league_code}{match.status === "live" ? " · LIVE" : ""}
+                </span>
+                <span class="match-min tnum" class:live={match.status === "live"}>
+                  {match.minute} · {idx + 1}/{activeCard.matches.length}
+                </span>
+              </div>
+              <div class="score-row">
+                <div class="team-side">
+                  <span class="team-code">{match.home_code}</span>
+                  <span class="team-name">{match.home_name}</span>
+                </div>
+                <span class="score-val tnum">
+                  {#if match.home_score !== null && match.away_score !== null}
+                    {match.home_score} - {match.away_score}
+                  {:else}
+                    vs
+                  {/if}
+                </span>
+                <div class="team-side away">
+                  <span class="team-name">{match.away_name}</span>
+                  <span class="team-code">{match.away_code}</span>
+                </div>
+              </div>
+              <div class="single-meta">{match.detail}</div>
+            </div>
+          {/if}
+        {:else if activeCard.id === "stocks"}
+          {#if activeCard.quotes.length === 0}
+            <div class="message">{activeCard.error ?? "Add tickers in Hub"}</div>
+          {:else}
+            {@const idx = clampWidgetIndex(stocksIndex, activeCard.quotes.length)}
+            {@const q = activeCard.quotes[idx]}
+            {@const up = q.change >= 0}
+            <div class="single-widget">
+              <div class="single-head">
+                <div class="stock-sym-group">
+                  <span class="stock-sym">{q.symbol}</span>
+                  <span class="stock-name">{q.name}</span>
+                </div>
+                <span class="stock-delta tnum" class:up class:down={!up}>
+                  {up ? "+" : ""}{q.change_percent.toFixed(2)}% ({up ? "+" : ""}{q.change.toFixed(2)}) · {idx + 1}/{activeCard.quotes.length}
+                </span>
+              </div>
+              <div class="stock-hero">
+                <span class="stock-price tnum">
+                  {q.currency === "USD" ? "$" : `${q.currency} `}{q.price.toFixed(2)}
+                </span>
+                {#if q.sparkline.length >= 2}
+                  <svg class="stock-spark" width="160" height="32" viewBox="0 0 160 32" aria-hidden="true">
+                    <path
+                      d={sparklinePath(q.sparkline, 160, 32)}
+                      fill="none"
+                      stroke={up ? "#22c55e" : "#ef4444"}
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                {/if}
+              </div>
+              <div class="single-meta tnum">
+                {q.exchange}
+                {#if q.open !== null} · O {q.open.toFixed(2)}{/if}
+                {#if q.high !== null} · H {q.high.toFixed(2)}{/if}
+                {#if q.low !== null} · L {q.low.toFixed(2)}{/if}
+              </div>
+            </div>
+          {/if}
+        {:else if activeCard.id === "pomodoro"}
+          {@const pomo = activeCard}
+          {@const isRunning = pomo.status === "running"}
+          {@const isReady = pomo.status === "ready"}
+          {@const phaseLabel =
+            pomo.phase === "focus"
+              ? isRunning
+                ? "FOCUS"
+                : pomo.status === "paused"
+                  ? "PAUSED"
+                  : "READY"
+              : pomo.phase === "short_break"
+                ? "SHORT BREAK"
+                : "LONG BREAK"}
+          <div class="pomo-view">
+            <div class="pomo-head">
+              <span class="pomo-title">Pomodoro</span>
+              <span class="pomo-meta tnum">
+                {#if isReady && pomo.phase === "focus"}
+                  {pomo.sessions_before_long} × {pomo.focus_mins}m · {pomo.short_break_mins}m breaks
+                {:else}
+                  Session {pomo.session} of {pomo.sessions_before_long}
+                {/if}
               </span>
-              <span class="hijri-sub">{activeCard.weekday}</span>
+            </div>
+            <div class="pomo-body">
+              <div class="pomo-left">
+                <div class="pomo-phase" class:active={isRunning} class:break={pomo.phase !== "focus"}>
+                  <span class="pomo-dot"></span>
+                  <span>{phaseLabel} · {pomo.task_label}</span>
+                </div>
+                <div class="pomo-time tnum">{pomo.formatted}</div>
+                {#if isReady && pomo.phase === "focus"}
+                  <div class="pomo-presets">
+                    {#each [15, 25, 45, 60] as mins (mins)}
+                      <button
+                        type="button"
+                        class="pomo-preset tnum"
+                        class:selected={pomo.focus_mins === mins}
+                        onclick={() => onPomodoroAction?.({ type: "set_preset", minutes: mins })}
+                      >
+                        {mins}m
+                      </button>
+                    {/each}
+                  </div>
+                {:else}
+                  <div class="pomo-progress-track">
+                    <div
+                      class="pomo-progress-fill"
+                      style:width={`${Math.round(clampPercent(pomo.progress * 100))}%`}
+                    ></div>
+                  </div>
+                {/if}
+              </div>
+              <div class="pomo-controls">
+                {#if !isReady || pomo.phase !== "focus"}
+                  <button
+                    type="button"
+                    class="pomo-sec-btn"
+                    aria-label="Reset timer"
+                    onclick={() => onPomodoroAction?.({ type: "reset" })}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                  </button>
+                {/if}
+                <button
+                  type="button"
+                  class="pomo-main-btn"
+                  aria-label={isRunning ? "Pause timer" : "Start timer"}
+                  onclick={() => onPomodoroAction?.({ type: "toggle" })}
+                >
+                  {#if isRunning}
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  {:else}
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M7 4.5v15l12.5-7.5z" />
+                    </svg>
+                  {/if}
+                </button>
+                {#if !isReady || pomo.phase !== "focus"}
+                  <button
+                    type="button"
+                    class="pomo-sec-btn"
+                    aria-label="Skip phase"
+                    onclick={() => onPomodoroAction?.({ type: "skip" })}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="5 4 15 12 5 20 5 4" />
+                      <line x1="19" y1="5" x2="19" y2="19" />
+                    </svg>
+                  </button>
+                {/if}
+              </div>
             </div>
           </div>
         {:else if activeCard.id === "world_clock"}
@@ -600,38 +805,116 @@
     color: var(--status-amber);
   }
 
-  /* Hijri */
-  .hijri {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-
-  .hijri-day {
-    color: #f5f5f7;
-    font-size: 54px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-
-  .hijri-text {
+  /* Football & Stocks (1 item per page) */
+  .single-widget {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    justify-content: space-between;
+    width: 100%;
+    height: 98px;
+    padding: 4px 0;
   }
 
-  .hijri-title {
-    color: #f5f5f7;
+  .single-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .league-status,
+  .match-min {
+    font-size: 11px;
+    font-weight: 600;
+    color: #a8a8b3;
+  }
+
+  .league-status.live,
+  .match-min.live {
+    color: #22c55e;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .team-side {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .team-code {
     font-size: 18px;
     font-weight: 600;
-    display: flex;
-    gap: 5px;
+    color: #f5f5f7;
   }
 
-  .hijri-sub {
+  .team-name {
+    font-size: 12px;
     color: #a8a8b3;
-    font-size: 13px;
+  }
+
+  .score-val {
+    font-size: 28px;
+    font-weight: 500;
+    color: #f5f5f7;
+    letter-spacing: 0.04em;
+  }
+
+  .single-meta {
+    font-size: 11px;
+    color: #a8a8b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stock-sym-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .stock-sym {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f5f5f7;
+  }
+
+  .stock-name {
+    font-size: 11px;
+    color: #a8a8b3;
+  }
+
+  .stock-delta {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .stock-delta.up {
+    color: #22c55e;
+  }
+
+  .stock-delta.down {
+    color: #ef4444;
+  }
+
+  .stock-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .stock-price {
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1.1;
+    color: #f5f5f7;
   }
 
   /* World clock */
@@ -876,5 +1159,172 @@
   .manage-btn:focus-visible {
     outline: 2px solid #f5f5f7;
     outline-offset: 2px;
+  }
+
+  /* Pomodoro */
+  .pomo-view {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .pomo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    line-height: 1.2;
+    color: #a8a8b3;
+  }
+
+  .pomo-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+  }
+
+  .pomo-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .pomo-phase {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #a8a8b3;
+  }
+
+  .pomo-phase.active {
+    color: #ffb454;
+  }
+
+  .pomo-phase.break {
+    color: #34d399;
+  }
+
+  .pomo-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .pomo-time {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: #f4f4f6;
+  }
+
+  .pomo-presets {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .pomo-preset {
+    border: 0;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #18181b;
+    color: #a8a8b3;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .pomo-preset:hover {
+    color: #f4f4f6;
+    background: #27272a;
+  }
+
+  .pomo-preset.selected {
+    background: #f4f4f6;
+    color: #000000;
+  }
+
+  .pomo-progress-track {
+    width: 220px;
+    height: 3px;
+    border-radius: 2px;
+    background: #27272a;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .pomo-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: #f4f4f6;
+    transition: width 300ms linear;
+  }
+
+  .pomo-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .pomo-main-btn {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: #f4f4f6;
+    color: #000000;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 100ms ease, opacity 120ms ease;
+  }
+
+  .pomo-main-btn:hover {
+    opacity: 0.92;
+  }
+
+  .pomo-main-btn:active {
+    transform: scale(0.95);
+  }
+
+  .pomo-main-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pomo-sec-btn {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #18181b;
+    color: #a8a8b3;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .pomo-sec-btn:hover {
+    background: #27272a;
+    color: #f4f4f6;
+  }
+
+  .pomo-sec-btn svg {
+    width: 15px;
+    height: 15px;
   }
 </style>

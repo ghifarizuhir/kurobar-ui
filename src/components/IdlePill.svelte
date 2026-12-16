@@ -4,6 +4,7 @@
   interface Props {
     clock: string;
     reminder?: string | null;
+    pomodoro?: string | null;
     lookX?: number;
     lookY?: number;
     shelfCount?: number;
@@ -13,6 +14,7 @@
   let {
     clock,
     reminder = null,
+    pomodoro = null,
     lookX = 0,
     lookY = 0,
     shelfCount = 0,
@@ -21,7 +23,11 @@
 </script>
 
 <div class="idle-pill">
-  <span class="clock tnum">{clock}</span>
+  {#if pomodoro}
+    <span class="pomo-pill tnum">{pomodoro}</span>
+  {:else}
+    <span class="clock tnum">{clock}</span>
+  {/if}
   {#if reminder}
     <span class="next-rem tnum">{reminder}</span>
   {:else}
@@ -69,6 +75,11 @@
 
   .clock {
     color: var(--ink-dim);
+  }
+
+  .pomo-pill {
+    color: var(--status-amber);
+    font-weight: 700;
   }
 
   .next-rem {

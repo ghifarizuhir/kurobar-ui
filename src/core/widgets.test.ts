@@ -14,7 +14,9 @@ describe("widget helpers", () => {
   it("labels every widget", () => {
     expect(widgetLabel("prayer")).toBe("Prayer times");
     expect(widgetLabel("weather")).toBe("Weather");
-    expect(widgetLabel("hijri")).toBe("Hijri date");
+    expect(widgetLabel("football")).toBe("Live football");
+    expect(widgetLabel("stocks")).toBe("Live stocks");
+    expect(widgetLabel("pomodoro")).toBe("Pomodoro");
     expect(widgetLabel("ai_usage")).toBe("AI usage");
     expect(widgetLabel("world_clock")).toBe("World clock");
     expect(widgetLabel("system")).toBe("System monitor");
@@ -61,7 +63,9 @@ describe("widget helpers", () => {
       enabled: {
         prayer: false,
         weather: true,
-        hijri: false,
+        football: false,
+        stocks: false,
+        pomodoro: true,
         ai_usage: true,
         world_clock: false,
         system: false
@@ -71,7 +75,14 @@ describe("widget helpers", () => {
       prayer_lead_minutes: 15,
       weather_glances: true,
       quiet_hours: { enabled: true, start: "22:00", end: "06:00" },
-      world_clocks: []
+      world_clocks: [],
+      football_leagues: ["eng.1", "esp.1", "uefa.champions"],
+      stock_symbols: ["NVDA", "AAPL", "TSLA"],
+      pomodoro_focus_mins: 25,
+      pomodoro_short_break_mins: 5,
+      pomodoro_long_break_mins: 15,
+      pomodoro_sessions_before_long: 4,
+      pomodoro_task_label: "Deep work"
     });
   });
 });

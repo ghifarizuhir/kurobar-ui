@@ -154,13 +154,90 @@ describe("WidgetsPanel", () => {
     expect(setup.getByText("Set location in Hub")).toBeTruthy();
   });
 
-  it("renders hijri, world clock, system, and ai usage cards", () => {
-    const { getByText, unmount } = render(WidgetsPanel, {
-      cards: [{ id: "hijri", weekday: "Tuesday", day: 5, month: "Rajab", year: 1448 }],
+  it("renders football, stocks, pomodoro, world clock, system, and ai usage cards", () => {
+    const fb = render(WidgetsPanel, {
+      cards: [
+        {
+          id: "football",
+          available: true,
+          stale: false,
+          error: null,
+          matches: [
+            {
+              id: "1",
+              league_code: "PL",
+              status: "live",
+              minute: "67'",
+              home_code: "ARS",
+              home_name: "Arsenal",
+              home_score: 2,
+              away_code: "MCI",
+              away_name: "Man City",
+              away_score: 1,
+              detail: "Saka 23'"
+            }
+          ]
+        }
+      ],
       onManage: vi.fn()
     });
-    for (const text of ["Tuesday", "5", "Rajab", "1448"]) expect(getByText(text)).toBeTruthy();
-    unmount();
+    expect(fb.getByText("ARS")).toBeTruthy();
+    expect(fb.getByText("MCI")).toBeTruthy();
+    expect(fb.getByText(/67'/)).toBeTruthy();
+    cleanup();
+
+    const st = render(WidgetsPanel, {
+      cards: [
+        {
+          id: "stocks",
+          available: true,
+          stale: false,
+          error: null,
+          quotes: [
+            {
+              symbol: "NVDA",
+              name: "NVIDIA Corp.",
+              exchange: "NASDAQ",
+              price: 138.4,
+              change: 3.31,
+              change_percent: 2.45,
+              open: 135.2,
+              high: 139.1,
+              low: 134.85,
+              currency: "USD",
+              sparkline: [135, 136, 138.4]
+            }
+          ]
+        }
+      ],
+      onManage: vi.fn()
+    });
+    expect(st.getByText("NVDA")).toBeTruthy();
+    expect(st.getByText("$138.40")).toBeTruthy();
+    cleanup();
+
+    const pomo = render(WidgetsPanel, {
+      cards: [
+        {
+          id: "pomodoro",
+          phase: "focus",
+          status: "ready",
+          remaining_secs: 1500,
+          total_secs: 1500,
+          formatted: "25:00",
+          progress: 0,
+          session: 1,
+          sessions_before_long: 4,
+          focus_mins: 25,
+          short_break_mins: 5,
+          task_label: "Deep work"
+        }
+      ],
+      onManage: vi.fn()
+    });
+    expect(pomo.getByText("25:00")).toBeTruthy();
+    expect(pomo.getByText("READY · Deep work")).toBeTruthy();
+    cleanup();
 
     const clocks = render(WidgetsPanel, {
       cards: [

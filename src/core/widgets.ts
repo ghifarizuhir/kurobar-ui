@@ -14,7 +14,9 @@ export interface AiToolQuota {
 export type WidgetId =
   | "prayer"
   | "weather"
-  | "hijri"
+  | "football"
+  | "stocks"
+  | "pomodoro"
   | "ai_usage"
   | "world_clock"
   | "system";
@@ -36,7 +38,9 @@ export type PrayerMethod = "kemenag" | "mwl" | "isna" | "umm_al_qura";
 export interface EnabledWidgets {
   prayer: boolean;
   weather: boolean;
-  hijri: boolean;
+  football: boolean;
+  stocks: boolean;
+  pomodoro: boolean;
   ai_usage: boolean;
   world_clock: boolean;
   system: boolean;
@@ -68,6 +72,13 @@ export interface WidgetsConfigView {
   weather_glances: boolean;
   quiet_hours: QuietHours;
   world_clocks: WorldClockEntry[];
+  football_leagues: string[];
+  stock_symbols: string[];
+  pomodoro_focus_mins?: number;
+  pomodoro_short_break_mins?: number;
+  pomodoro_long_break_mins?: number;
+  pomodoro_sessions_before_long?: number;
+  pomodoro_task_label?: string;
 }
 
 export interface PrayerTime {
@@ -109,12 +120,75 @@ export interface WeatherWidgetData {
   error: string | null;
 }
 
-export interface HijriWidgetData {
-  id: "hijri";
-  weekday: string;
-  day: number;
-  month: string;
-  year: number;
+export interface FootballMatchView {
+  id: string;
+  league_code: string;
+  status: string;
+  minute: string;
+  home_code: string;
+  home_name: string;
+  home_score: number | null;
+  away_code: string;
+  away_name: string;
+  away_score: number | null;
+  detail: string;
+}
+
+export interface FootballWidgetData {
+  id: "football";
+  available: boolean;
+  stale: boolean;
+  matches: FootballMatchView[];
+  error: string | null;
+}
+
+export interface StockQuoteView {
+  symbol: string;
+  name: string;
+  exchange: string;
+  price: number;
+  change: number;
+  change_percent: number;
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  currency: string;
+  sparkline: number[];
+}
+
+export interface StocksWidgetData {
+  id: "stocks";
+  available: boolean;
+  stale: boolean;
+  quotes: StockQuoteView[];
+  error: string | null;
+}
+
+export type PomodoroPhase = "focus" | "short_break" | "long_break";
+export type PomodoroStatus = "ready" | "running" | "paused";
+
+export type PomodoroAction =
+  | { type: "start" }
+  | { type: "pause" }
+  | { type: "toggle" }
+  | { type: "reset" }
+  | { type: "skip" }
+  | { type: "set_preset"; minutes: number }
+  | { type: "set_task"; label: string };
+
+export interface PomodoroWidgetData {
+  id: "pomodoro";
+  phase: PomodoroPhase;
+  status: PomodoroStatus;
+  remaining_secs: number;
+  total_secs: number;
+  formatted: string;
+  progress: number;
+  session: number;
+  sessions_before_long: number;
+  focus_mins: number;
+  short_break_mins: number;
+  task_label: string;
 }
 
 export interface AiUsageWidgetData {
@@ -139,7 +213,9 @@ export type WidgetSnapshot = Exclude<WidgetCard, AiUsageWidgetData>;
 export type WidgetCard =
   | PrayerWidgetData
   | WeatherWidgetData
-  | HijriWidgetData
+  | FootballWidgetData
+  | StocksWidgetData
+  | PomodoroWidgetData
   | AiUsageWidgetData
   | WorldClockWidgetData
   | SystemWidgetData;
@@ -158,7 +234,9 @@ export const PENDING_GLANCE_TTL_MS = 60_000;
 const LABELS: Record<WidgetId, string> = {
   prayer: "Prayer times",
   weather: "Weather",
-  hijri: "Hijri date",
+  football: "Live football",
+  stocks: "Live stocks",
+  pomodoro: "Pomodoro",
   ai_usage: "AI usage",
   world_clock: "World clock",
   system: "System monitor"
@@ -198,7 +276,9 @@ export function defaultWidgetsConfig(): WidgetsConfigView {
     enabled: {
       prayer: false,
       weather: true,
-      hijri: false,
+      football: false,
+      stocks: false,
+      pomodoro: true,
       ai_usage: true,
       world_clock: false,
       system: false
@@ -208,6 +288,13 @@ export function defaultWidgetsConfig(): WidgetsConfigView {
     prayer_lead_minutes: 15,
     weather_glances: true,
     quiet_hours: { enabled: true, start: "22:00", end: "06:00" },
-    world_clocks: []
+    world_clocks: [],
+    football_leagues: ["eng.1", "esp.1", "uefa.champions"],
+    stock_symbols: ["NVDA", "AAPL", "TSLA"],
+    pomodoro_focus_mins: 25,
+    pomodoro_short_break_mins: 5,
+    pomodoro_long_break_mins: 15,
+    pomodoro_sessions_before_long: 4,
+    pomodoro_task_label: "Deep work"
   };
 }
