@@ -39,7 +39,10 @@
 
 <section class="shelf-panel" class:embedded={!onClose} aria-label="Shelf">
   <header class="head">
-    <span class="title">Shelf · {itemLabel}</span>
+    <span class="title tnum">
+      Shelf <span class="sep">·</span> {itemLabel}
+      <span class="cap">({formatBytes(stats.total_bytes)} / {formatBytes(stats.max_total_bytes)})</span>
+    </span>
     <div class="head-actions">
       {#if confirming}
         <span class="confirm-label">Clear shelf?</span>
@@ -119,10 +122,6 @@
       {/each}
     {/if}
   </div>
-
-  <footer class="foot tnum">
-    {itemLabel} · {formatBytes(stats.total_bytes)} of {formatBytes(stats.max_total_bytes)}
-  </footer>
 </section>
 
 <style>
@@ -132,15 +131,15 @@
     padding: 10px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
   }
 
   .shelf-panel.embedded {
-    padding: 6px 0 0;
+    padding: 2px 0 0;
   }
 
   .head {
-    height: 22px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -149,10 +148,22 @@
   }
 
   .title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--ink-primary);
+    color: #ffffff;
     white-space: nowrap;
+  }
+
+  .title .sep {
+    color: #52525b;
+    margin: 0 2px;
+  }
+
+  .title .cap {
+    font-size: 11px;
+    font-weight: 400;
+    color: #71717a;
+    margin-left: 4px;
   }
 
   .head-actions {
@@ -164,30 +175,32 @@
 
   .text-btn,
   .danger {
+    height: 28px;
     border: 0;
-    background: transparent;
-    font-size: 10px;
-    font-weight: 600;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
     cursor: pointer;
-    padding: 3px 4px;
-    border-radius: 5px;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
   }
 
   .text-btn {
-    color: var(--ink-dim);
+    background: #27272a;
+    color: #f4f4f5;
   }
 
   .text-btn:not(:disabled):hover {
-    color: var(--ink-primary);
-    background: var(--surface-hover);
+    background: #323236;
   }
 
   .danger {
+    background: rgba(239, 68, 68, 0.16);
     color: var(--status-red);
   }
 
   .danger:not(:disabled):hover {
-    background: rgba(255, 90, 90, 0.12);
+    background: rgba(239, 68, 68, 0.24);
   }
 
   .text-btn:disabled,
@@ -200,19 +213,19 @@
   }
 
   .confirm-label {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--ink-dim);
     white-space: nowrap;
   }
 
   .icon-btn {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--ink-dim);
+    border-radius: 999px;
+    background: #27272a;
+    color: #a1a1aa;
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -220,8 +233,8 @@
   }
 
   .icon-btn:not(:disabled):hover {
-    color: var(--ink-primary);
-    background: var(--surface-hover);
+    color: #ffffff;
+    background: #323236;
   }
 
   .text-btn:focus-visible,
@@ -236,7 +249,7 @@
   .error,
   .status {
     margin: 0;
-    font-size: 10px;
+    font-size: 11px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -258,7 +271,7 @@
     scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 8px;
   }
 
   .rows::-webkit-scrollbar {
@@ -266,27 +279,29 @@
   }
 
   .row {
-    height: 44px;
-    padding: 0 4px 0 2px;
+    min-height: 58px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    border-radius: 8px;
+    gap: 12px;
+    border-radius: 16px;
+    background: #141417;
+    border: 1px solid rgba(255, 255, 255, 0.06);
     flex-shrink: 0;
   }
 
   .row:hover {
-    background: var(--surface-hover);
+    background: #19191d;
   }
 
   .thumb {
-    width: 32px;
-    height: 24px;
-    border-radius: 4px;
-    background: var(--art-fallback);
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06);
     display: grid;
     place-items: center;
-    color: var(--ink-dim);
+    color: rgba(255, 255, 255, 0.85);
     overflow: hidden;
     flex-shrink: 0;
   }
@@ -303,70 +318,73 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
   }
 
   .name {
-    font-size: 12px;
-    color: var(--ink-primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .meta {
-    font-size: 10px;
-    color: var(--ink-faint);
+    font-size: 11.5px;
+    color: #8e8e93;
   }
 
   .export,
   .remove {
-    width: 24px;
-    height: 24px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--ink-faint);
+    border-radius: 999px;
+    background: #27272a;
+    color: #f4f4f5;
     display: grid;
     place-items: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
+  }
+
+  .export:active,
+  .remove:active {
+    transform: scale(0.94);
   }
 
   .export:not(:disabled):hover {
-    color: var(--ink-primary);
-    background: var(--surface-hover);
+    background: #323236;
   }
 
   .remove:not(:disabled):hover {
-    color: var(--status-red);
-    background: rgba(255, 90, 90, 0.12);
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.2);
   }
 
   .empty {
     flex: 1;
+    min-height: 140px;
+    border-radius: 20px;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    color: var(--ink-dim);
+    gap: 6px;
+    color: #71717a;
   }
 
   .empty-title {
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 600;
-    color: var(--ink-primary);
+    color: #d4d4d8;
   }
 
   .empty-sub {
-    font-size: 10px;
-  }
-
-  .foot {
-    font-size: 10px;
-    color: var(--ink-faint);
-    flex-shrink: 0;
+    font-size: 11.5px;
   }
 </style>

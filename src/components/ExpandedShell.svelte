@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import ExpandedHeader, { type ActiveTool } from "./ExpandedHeader.svelte";
-  import StatusFooter, {
-    type BatterySnapshot,
-    type BluetoothDevice,
-    type VolumeSnapshot,
+  import type {
+    BatterySnapshot,
+    BluetoothDevice,
+    VolumeSnapshot,
   } from "./StatusFooter.svelte";
 
   interface Props {
@@ -16,11 +16,11 @@
     shelfCount?: number;
     onOpenShelf?: () => void;
     keyboardMode?: boolean;
-    battery: BatterySnapshot;
-    bluetooth: BluetoothDevice[];
-    volume: VolumeSnapshot;
-    onVolumeChange: (percent: number) => void;
-    onToggleMute: () => void;
+    battery?: BatterySnapshot;
+    bluetooth?: BluetoothDevice[];
+    volume?: VolumeSnapshot;
+    onVolumeChange?: (percent: number) => void;
+    onToggleMute?: () => void;
     onDraggingChange?: (dragging: boolean) => void;
     collapsing?: boolean;
     children?: Snippet;
@@ -35,12 +35,6 @@
     shelfCount = 0,
     onOpenShelf,
     keyboardMode = false,
-    battery,
-    bluetooth,
-    volume,
-    onVolumeChange,
-    onToggleMute,
-    onDraggingChange,
     collapsing = false,
     children,
   }: Props = $props();
@@ -65,27 +59,16 @@
       {@render children?.()}
     </div>
   </div>
-
-  <div class="shell-chrome">
-    <StatusFooter
-      {battery}
-      {bluetooth}
-      {volume}
-      {onVolumeChange}
-      {onToggleMute}
-      {onDraggingChange}
-    />
-  </div>
 </div>
 
 <style>
   .expanded-shell {
     width: 100%;
     height: 100%;
-    padding: 14px 20px 18px;
+    padding: 10px 20px 16px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 6px;
     transition:
       opacity 90ms ease-out,
       transform 90ms ease-out;

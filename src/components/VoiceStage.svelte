@@ -238,8 +238,8 @@
 <style>
   .voice-stage {
     width: 100%;
-    height: 140px;
-    padding: 0 8px;
+    height: 100%;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     gap: 20px;
@@ -251,14 +251,15 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    gap: 14px;
   }
 
   .copy {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    line-height: 1.3;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #e4e4e7;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -269,47 +270,60 @@
   .action-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .voice-pill {
-    height: 30px;
-    padding: 0 12px;
-    border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: var(--surface-card-strong);
-    color: var(--ink-primary);
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 0;
+    background: #ffffff;
+    color: #09090b;
     font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+  }
+
+  .voice-pill:hover {
+    background: #f4f4f5;
+  }
+
+  .voice-pill:active {
+    transform: scale(0.96);
   }
 
   .voice-pill.primary {
-    background: var(--accent-fill);
-    border-color: var(--accent-fill);
+    background: #7dd3fc;
+    color: #09090b;
+  }
+
+  .voice-pill.primary:hover {
+    background: #bae6fd;
   }
 
   .checking {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--ink-faint);
   }
 
   .dot {
     width: 8px;
     height: 8px;
-    border-radius: 4px;
+    border-radius: 50%;
   }
 
   .dot.blue {
-    background: var(--accent);
+    background: #0a84ff;
   }
   .dot.white {
-    background: #ffffff;
+    background: #09090b;
   }
   .dot.violet {
     background: var(--bot-thinking);

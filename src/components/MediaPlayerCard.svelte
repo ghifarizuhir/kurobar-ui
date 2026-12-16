@@ -64,7 +64,10 @@
       <div class="meta">
         <div class="title">{media.title}</div>
         <div class="artist">{media.artist || "Unknown artist"}</div>
-        <div class="app">{media.source_app || "Media app"}</div>
+        <div class="app">
+          <span class="live-dot" class:playing={media.playing}></span>
+          <span>{media.source_app || "Media app"}</span>
+        </div>
       </div>
     </div>
 
@@ -130,14 +133,15 @@
 <style>
   .media-card {
     width: 100%;
-    height: 140px;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 8px;
+    justify-content: space-between;
+    padding-top: 2px;
   }
 
   .empty-media {
+    height: 100%;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -146,15 +150,16 @@
   .top-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   .art-box {
     width: 58px;
     height: 58px;
-    border-radius: var(--r-big-art);
-    background: var(--art-fallback);
-    color: var(--ink-dim);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #3f3f46 0%, #27272a 55%, #18181b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.55);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,16 +180,17 @@
 
   .meta {
     min-width: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
   .title {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 15.5px;
+    font-weight: 700;
     line-height: 1.25;
-    color: var(--ink-primary);
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -192,30 +198,46 @@
 
   .artist {
     font-size: 13px;
-    color: var(--ink-dim);
+    font-weight: 500;
+    color: #d4d4d8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .app {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #8e8e93;
     text-transform: capitalize;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #52525b;
+    flex-shrink: 0;
+  }
+
+  .live-dot.playing {
+    background: #34d399;
   }
 
   .timeline-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .ts {
-    width: 42px;
+    width: 36px;
     font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-dim);
+    font-weight: 500;
+    color: #8e8e93;
     flex-shrink: 0;
   }
 
@@ -227,47 +249,60 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 14px;
   }
 
   .tbtn {
     border: 0;
-    border-radius: var(--r-icon-btn);
+    border-radius: 999px;
     background: transparent;
-    color: var(--ink-primary);
+    color: #f4f4f5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 120ms ease, transform 100ms ease, color 120ms ease;
+    transition: background-color 150ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
   }
 
   .tbtn.sm {
-    width: 34px;
-    height: 34px;
-    color: var(--ink-dim);
+    width: 36px;
+    height: 36px;
+    color: #8e8e93;
+  }
+
+  .tbtn.sm:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
   }
 
   .tbtn.sm.lit {
-    color: var(--accent);
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
   }
 
   .tbtn.md {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
+    background: #27272a;
+    color: #f4f4f5;
+  }
+
+  .tbtn.md:hover {
+    background: #323236;
   }
 
   .tbtn.lg {
-    width: 46px;
-    height: 46px;
-    background: var(--surface-card);
+    width: 44px;
+    height: 44px;
+    background: #ffffff;
+    color: #09090b;
   }
 
-  .tbtn:hover {
-    background: var(--surface-card-strong);
+  .tbtn.lg:hover {
+    background: #f4f4f5;
   }
 
   .tbtn:active {
-    transform: scale(0.86);
+    transform: scale(0.92);
   }
 </style>
