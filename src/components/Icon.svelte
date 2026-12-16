@@ -32,8 +32,7 @@
   import fileSvg from "../assets/icons/file.svg?raw";
   import imageSvg from "../assets/icons/image.svg?raw";
   import exportSvg from "../assets/icons/export.svg?raw";
-  import widgetsSvg from "../assets/icons/widgets.svg?raw";
-  import prayerSvg from "../assets/icons/prayer.svg?raw";
+  import timerSvg from "../assets/icons/timer.svg?raw";
   import sunSvg from "../assets/icons/sun.svg?raw";
   import cloudSunSvg from "../assets/icons/cloud-sun.svg?raw";
   import cloudSvg from "../assets/icons/cloud.svg?raw";
@@ -77,8 +76,7 @@
     file: fileSvg,
     image: imageSvg,
     export: exportSvg,
-    widgets: widgetsSvg,
-    prayer: prayerSvg,
+    timer: timerSvg,
     sun: sunSvg,
     "cloud-sun": cloudSunSvg,
     cloud: cloudSvg,

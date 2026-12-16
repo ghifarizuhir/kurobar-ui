@@ -1,4 +1,3 @@
-export type { AiToolQuota } from "./core/widgets";
 export { default as BatteryGlyph } from "./components/BatteryGlyph.svelte";
 export { default as CaptureOverlay } from "./components/CaptureOverlay.svelte";
 export { default as CapturePreview } from "./components/CapturePreview.svelte";
@@ -36,7 +35,7 @@ export { default as VectorBot } from "./components/VectorBot.svelte";
 export type { BotState } from "./components/VectorBot.svelte";
 export { default as VoiceStage } from "./components/VoiceStage.svelte";
 export { default as VolumePeek } from "./components/VolumePeek.svelte";
-export { default as WidgetsPanel } from "./components/WidgetsPanel.svelte";
+export { default as PomodoroPanel } from "./components/PomodoroPanel.svelte";
 
 export {
   EXIT_GRACE_MS,
@@ -84,40 +83,11 @@ export {
   type SelectionRect
 } from "./core/selection";
 export {
-  PENDING_GLANCE_TTL_MS,
-  clampWidgetIndex,
-  dayOffsetLabel,
-  defaultWidgetsConfig,
-  formatTemperature,
-  glanceActionForState,
-  shouldClearGlanceForState,
-  widgetLabel,
-  type AiUsageWidgetData,
-  type EnabledWidgets,
-  type FootballMatchView,
-  type FootballWidgetData,
-  type LocationResult,
-  type NextPrayer,
+  defaultPomodoroConfig,
+  defaultPomodoroState,
   type PomodoroAction,
+  type PomodoroConfig,
   type PomodoroPhase,
-  type PomodoroStatus,
-  type PomodoroWidgetData,
-  type PrayerMethod,
-  type PrayerTime,
-  type PrayerWidgetData,
-  type QuietHours,
-  type StockQuoteView,
-  type StocksWidgetData,
-  type SystemWidgetData,
-  type WeatherBucket,
-  type WeatherIconName,
-  type WeatherWidgetData,
-  type WidgetCard,
-  type WidgetGlance,
-  type WidgetId,
-  type WidgetSnapshot,
-  type WidgetsConfigView,
-  type WorldClockEntry,
-  type WorldClockView,
-  type WorldClockWidgetData
-} from "./core/widgets";
+  type PomodoroState,
+  type PomodoroStatus
+} from "./core/pomodoro";

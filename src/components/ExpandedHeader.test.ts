@@ -17,7 +17,7 @@ describe("ExpandedHeader", () => {
       onOpenHub
     });
 
-    for (const label of ["Agent", "Media", "Widgets"]) {
+    for (const label of ["Agent", "Media", "Pomodoro"]) {
       expect(getByRole("button", { name: label })).toBeTruthy();
     }
     expect(queryByRole("button", { name: "Notes" })).toBeNull();
@@ -31,7 +31,7 @@ describe("ExpandedHeader", () => {
     expect(onSelectTool).not.toHaveBeenCalled();
   });
 
-  it("routes the Widgets tab to the widgets tool", async () => {
+  it("routes the Pomodoro tab to the pomodoro tool", async () => {
     const onSelectTool = vi.fn();
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
@@ -40,9 +40,9 @@ describe("ExpandedHeader", () => {
       onSelectTool
     });
 
-    await fireEvent.click(getByRole("button", { name: "Widgets" }));
+    await fireEvent.click(getByRole("button", { name: "Pomodoro" }));
 
-    expect(onSelectTool).toHaveBeenCalledWith("widgets");
+    expect(onSelectTool).toHaveBeenCalledWith("pomodoro");
   });
 
   it("uses the fifth toolbar slot as the Hub button and routes Shelf with badge", async () => {
@@ -57,9 +57,9 @@ describe("ExpandedHeader", () => {
       onSelectTool
     });
 
-    const widgets = getByRole("button", { name: "Widgets" });
+    const pomodoro = getByRole("button", { name: "Pomodoro" });
     const shelf = getByRole("button", { name: "Open shelf, 3 items" });
-    expect(widgets.getAttribute("tabindex")).toBe("-1");
+    expect(pomodoro.getAttribute("tabindex")).toBe("-1");
     expect(shelf.getAttribute("tabindex")).toBe("0");
     expect(shelf.getAttribute("aria-pressed")).toBe("true");
     expect(shelf.textContent).toContain("3");
@@ -75,11 +75,11 @@ describe("ExpandedHeader", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "widgets",
+      activeTool: "pomodoro",
       onSelectTool: vi.fn()
     });
 
-    expect(getByRole("button", { name: "Widgets" }).getAttribute("tabindex")).toBe("0");
+    expect(getByRole("button", { name: "Pomodoro" }).getAttribute("tabindex")).toBe("0");
     expect(getByRole("button", { name: "Open Hub" }).getAttribute("tabindex")).toBe("-1");
   });
 
@@ -87,11 +87,11 @@ describe("ExpandedHeader", () => {
     const { getByRole } = render(ExpandedHeader, {
       clock: "18:59",
       dateLabel: "Sun, Dec 13",
-      activeTool: "widgets",
+      activeTool: "pomodoro",
       onSelectTool: vi.fn()
     });
 
-    expect(getByRole("button", { name: "Widgets" }).getAttribute("aria-pressed")).toBe("true");
+    expect(getByRole("button", { name: "Pomodoro" }).getAttribute("aria-pressed")).toBe("true");
     expect(getByRole("button", { name: "Media" }).getAttribute("aria-pressed")).toBe("false");
   });
 
@@ -121,10 +121,10 @@ describe("ExpandedHeader", () => {
       onSelectTool: vi.fn()
     });
 
-    const widgets = getByRole("button", { name: "Widgets" });
-    widgets.focus();
-    await fireEvent.click(widgets);
+    const pomodoro = getByRole("button", { name: "Pomodoro" });
+    pomodoro.focus();
+    await fireEvent.click(pomodoro);
 
-    expect(document.activeElement).toBe(widgets);
+    expect(document.activeElement).toBe(pomodoro);
   });
 });

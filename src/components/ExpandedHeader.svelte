@@ -4,7 +4,7 @@
   export type ActiveTool =
     | "home"
     | "media"
-    | "widgets"
+    | "pomodoro"
     | "shelf";
 
   interface Props {
@@ -36,13 +36,13 @@
   );
 
   const primary: {
-    id: "home" | "media" | "widgets";
+    id: "home" | "media" | "pomodoro";
     icon: IconName;
     label: string;
   }[] = [
     { id: "home", icon: "bot", label: "Agent" },
     { id: "media", icon: "music", label: "Media" },
-    { id: "widgets", icon: "widgets", label: "Widgets" }
+    { id: "pomodoro", icon: "timer", label: "Pomodoro" }
   ];
 
   let navEl = $state<HTMLElement | null>(null);
