@@ -5,6 +5,7 @@ export type NotchState =
   | "volume"
   | "peek"
   | "task"
+  | "suggestion"
   | "expanded"
   | "capture"
   | "shelf";
@@ -28,6 +29,7 @@ export const NOTCH_GEOMETRY: Record<NotchState, NotchGeometry> = {
   volume: { width: 250, height: 34, radius: 17, earSize: 10 },
   peek: { width: 320, height: 38, radius: 19, earSize: 10 },
   task: { width: 420, height: 60, radius: 26, earSize: 10 },
+  suggestion: { width: 420, height: 88, radius: 26, earSize: 10 },
   expanded: { width: 520, height: 265, radius: 32, earSize: 10 },
   capture: { width: 420, height: 240, radius: 28, earSize: 10 },
   shelf: { width: 420, height: 240, radius: 28, earSize: 10 },

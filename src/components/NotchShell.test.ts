@@ -84,6 +84,21 @@ describe("NotchShell state changes", () => {
     expect(onStateChange).toHaveBeenCalledWith("expanded");
   });
 
+  it("does not open or expand on hover or background click for a suggestion", async () => {
+    vi.useFakeTimers();
+    const onStateChange = vi.fn();
+    const { container } = render(NotchShell, {
+      notchState: "suggestion",
+      onStateChange
+    });
+
+    await fireEvent.mouseEnter(anchor(container));
+    vi.advanceTimersByTime(600);
+    await fireEvent.click(anchor(container));
+
+    expect(onStateChange).not.toHaveBeenCalled();
+  });
+
   it("does not open capture or shelf on hover", async () => {
     for (const state of ["capture", "shelf"] as const) {
       vi.useFakeTimers();

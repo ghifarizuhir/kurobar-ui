@@ -12,4 +12,8 @@ describe("overlay geometry", () => {
     expect(NOTCH_GEOMETRY.capture).toEqual({ width: 420, height: 240, radius: 28, earSize: 10 });
     expect(NOTCH_GEOMETRY.shelf).toEqual({ width: 420, height: 240, radius: 28, earSize: 10 });
   });
+
+  it("adds the suggestion card state", () => {
+    expect(NOTCH_GEOMETRY.suggestion).toEqual({ width: 420, height: 88, radius: 26, earSize: 10 });
+  });
 });

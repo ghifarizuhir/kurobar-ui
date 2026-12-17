@@ -24,6 +24,7 @@ export type { AppSettingsView } from "./components/SettingsPanel.svelte";
 export { default as ShelfBadge } from "./components/ShelfBadge.svelte";
 export { default as ShelfPanel } from "./components/ShelfPanel.svelte";
 export { default as StatusFooter } from "./components/StatusFooter.svelte";
+export { default as SuggestionCard } from "./components/SuggestionCard.svelte";
 export type {
   BatterySnapshot,
   BluetoothDevice,

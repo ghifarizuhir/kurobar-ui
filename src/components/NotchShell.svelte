@@ -94,7 +94,7 @@
   });
 
   $effect(() => {
-    if (notchState === "task" || isUtilityState(notchState)) clearTimers();
+    if (notchState === "task" || notchState === "suggestion" || isUtilityState(notchState)) clearTimers();
   });
 
   function clearTimers() {
@@ -110,7 +110,7 @@
 
   function handleMouseEnter(event?: MouseEvent) {
     clearTimers();
-    if (notchState === "task" || isUtilityState(notchState)) return;
+    if (notchState === "task" || notchState === "suggestion" || isUtilityState(notchState)) return;
     const target = event?.target;
     if (target instanceof Element && target.closest(".shelf-badge")) return;
     if (notchState !== "expanded") {
@@ -124,7 +124,7 @@
   }
 
   function handleMouseOver(event: MouseEvent) {
-    if (notchState === "task" || isUtilityState(notchState) || notchState === "expanded") return;
+    if (notchState === "task" || notchState === "suggestion" || isUtilityState(notchState) || notchState === "expanded") return;
     const target = event.target;
     if (target instanceof Element && target.closest(".shelf-badge")) {
       if (hoverTimer) {
@@ -162,7 +162,7 @@
     ) {
       return;
     }
-    if (isUtilityState(notchState)) return;
+    if (isUtilityState(notchState) || notchState === "suggestion") return;
     if (notchState !== "expanded") {
       clearTimers();
       onStateChange("expanded");
